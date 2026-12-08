@@ -23,14 +23,15 @@ package com.shatteredpixel.shatteredpixeldungeon.services.news;
 
 public class NewsImpl {
 
-	private static NewsService newsChecker = new DebugNews();
+	private static NewsService newsChecker = null;
 
 	public static NewsService getNewsService(){
 		return newsChecker;
 	}
 
 	public static boolean supportsNews(){
-		return true;
+		//本分支关闭官方新闻拉取，改为外链
+		return false;
 	}
 
 }

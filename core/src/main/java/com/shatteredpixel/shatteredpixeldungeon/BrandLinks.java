@@ -1,0 +1,64 @@
+/*
+ * 零号像素地牢
+ *
+ * 本文件属于对 Shattered Pixel Dungeon 的修改部分。
+ * Shattered Pixel Dungeon Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon;
+
+import com.badlogic.gdx.Gdx;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Toast;
+import com.watabou.noosa.Scene;
+
+/**
+ * 社区外链统一管理。链接未就绪时使用占位符 "#"，点击只提示不跳转。
+ */
+public class BrandLinks {
+
+	//TODO 正式链接就绪后替换这几个占位符
+	public static final String NEWS_URL = "#";
+	public static final String UPDATE_URL = "#";
+	public static final String COMMUNITY_URL = "#";
+
+	private static final String PLACEHOLDER = "#";
+
+	public static boolean isPlaceholder( String url ){
+		return url == null || url.isEmpty() || PLACEHOLDER.equals(url);
+	}
+
+	public static void open( String url ){
+		if (isPlaceholder(url)) {
+			toast(Messages.get(BrandLinks.class, "pending"));
+			return;
+		}
+		Gdx.net.openURI(url);
+	}
+
+	private static void toast( String text ){
+		Scene scene = ShatteredPixelDungeon.scene();
+		if (scene == null || PixelScene.uiCamera == null) {
+			return;
+		}
+		Toast t = new Toast( text );
+		t.camera = PixelScene.uiCamera;
+		t.setPos( (PixelScene.uiCamera.width - t.width())/2, PixelScene.uiCamera.height - 60 );
+		scene.add( t );
+	}
+
+}

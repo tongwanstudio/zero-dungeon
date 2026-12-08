@@ -23,14 +23,15 @@ package com.shatteredpixel.shatteredpixeldungeon.services.updates;
 
 public class UpdateImpl {
 
-	private static UpdateService updateChecker = new GitHubUpdates();
+	private static UpdateService updateChecker = null;
 
 	public static UpdateService getUpdateService(){
 		return updateChecker;
 	}
 
 	public static boolean supportsUpdates(){
-		return true;
+		//本分支关闭官方更新检查，改为外链
+		return false;
 	}
 
 }

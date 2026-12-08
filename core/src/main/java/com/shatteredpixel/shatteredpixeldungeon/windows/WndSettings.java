@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.BrandLinks;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -39,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.OptionSlider;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toolbar;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.input.ControllerHandler;
@@ -786,6 +788,7 @@ public class WndSettings extends WndTabbed {
 		ColorBlock sep1;
 		CheckBox chkNews;
 		CheckBox chkUpdates;
+		StyledButton btnCheckUpdate;
 		CheckBox chkBetas;
 		CheckBox chkWifi;
 		ColorBlock sep2;
@@ -800,16 +803,19 @@ public class WndSettings extends WndTabbed {
 			sep1 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep1);
 
-			chkNews = new CheckBox(Messages.get(this, "news")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					SPDSettings.news(checked());
-					News.clearArticles();
-				}
-			};
-			chkNews.checked(SPDSettings.news());
-			add(chkNews);
+			//官方新闻拉取已关闭，开关不再有意义
+			if (News.supportsNews()) {
+				chkNews = new CheckBox(Messages.get(this, "news")){
+					@Override
+					protected void onClick() {
+						super.onClick();
+						SPDSettings.news(checked());
+						News.clearArticles();
+					}
+				};
+				chkNews.checked(SPDSettings.news());
+				add(chkNews);
+			}
 
 			if (Updates.supportsUpdates() && Updates.supportsUpdatePrompts()) {
 				chkUpdates = new CheckBox(Messages.get(this, "updates")) {
@@ -835,6 +841,15 @@ public class WndSettings extends WndTabbed {
 					chkBetas.checked(SPDSettings.betas());
 					add(chkBetas);
 				}
+			} else {
+				//官方更新检查已关闭，改为打开外链
+				btnCheckUpdate = new StyledButton(Chrome.Type.GREY_BUTTON, Messages.get(this, "updates")){
+					@Override
+					protected void onClick() {
+						BrandLinks.open( BrandLinks.UPDATE_URL );
+					}
+				};
+				add(btnCheckUpdate);
 			}
 
 			if (!DeviceCompat.isDesktop()){
@@ -875,18 +890,25 @@ public class WndSettings extends WndTabbed {
 			sep1.size(width, 1);
 			sep1.y = title.bottom() + 3*GAP;
 
-			float pos;
-			if (width > 200 && chkUpdates != null){
-				chkNews.setRect(0, sep1.y + 1 + GAP, width/2-1, BTN_HEIGHT);
+			float pos = sep1.y + 1 + GAP;
+			if (chkNews != null && width > 200 && chkUpdates != null){
+				chkNews.setRect(0, pos, width/2-1, BTN_HEIGHT);
 				chkUpdates.setRect(chkNews.right() + GAP, chkNews.top(), width/2-1, BTN_HEIGHT);
 				pos = chkUpdates.bottom();
 			} else {
-				chkNews.setRect(0, sep1.y + 1 + GAP, width, BTN_HEIGHT);
-				pos = chkNews.bottom();
+				if (chkNews != null) {
+					chkNews.setRect(0, pos, width, BTN_HEIGHT);
+					pos = chkNews.bottom();
+				}
 				if (chkUpdates != null) {
-					chkUpdates.setRect(0, chkNews.bottom() + GAP, width, BTN_HEIGHT);
+					chkUpdates.setRect(0, pos + GAP, width, BTN_HEIGHT);
 					pos = chkUpdates.bottom();
 				}
+			}
+
+			if (btnCheckUpdate != null){
+				btnCheckUpdate.setRect(0, pos + GAP, width, BTN_HEIGHT);
+				pos = btnCheckUpdate.bottom();
 			}
 
 			if (chkBetas != null){
