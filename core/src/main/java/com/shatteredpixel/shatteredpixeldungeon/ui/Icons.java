@@ -191,7 +191,8 @@ public enum Icons {
 				icon.frame( icon.texture.uvRectBySize( 32, 16, 16, 12 ) );
 				break;
 			case DATA:
-				icon.frame( icon.texture.uvRectBySize( 48, 16, 14, 15 ) );
+				//替换原 wifi 图标：数据设置页现在只有备份与恢复
+				icon.frame( icon.texture.uvRectBySize( 153, 0, 14, 15 ) );
 				break;
 			case AUDIO:
 				icon.frame( icon.texture.uvRectBySize( 64, 16, 14, 14 ) );

@@ -785,6 +785,7 @@ public class WndSettings extends WndTabbed {
 	private static class DataTab extends Component{
 
 		RenderedTextBlock title;
+		ColorBlock sep1;
 		CheckBox chkNews;
 		CheckBox chkUpdates;
 		CheckBox chkBetas;
@@ -795,6 +796,9 @@ public class WndSettings extends WndTabbed {
 			title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
 			title.hardlight(TITLE_COLOR);
 			add(title);
+
+			sep1 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep1);
 
 			//官方新闻拉取已关闭，开关不再有意义
 			if (News.supportsNews()) {
@@ -856,8 +860,10 @@ public class WndSettings extends WndTabbed {
 		@Override
 		protected void layout() {
 			title.setPos((width - title.width())/2, y + GAP);
+			sep1.size(width, 1);
+			sep1.y = title.bottom() + 3*GAP;
 
-			float pos = title.bottom() + 3*GAP;
+			float pos = sep1.y + 1 + GAP;
 
 			if (chkNews != null && width > 200 && chkUpdates != null){
 				chkNews.setRect(0, pos, width/2-1, BTN_HEIGHT);
