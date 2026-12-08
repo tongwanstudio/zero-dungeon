@@ -790,7 +790,6 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkUpdates;
 		StyledButton btnCheckUpdate;
 		CheckBox chkBetas;
-		CheckBox chkWifi;
 		ColorBlock sep2;
 		RedButton btnBackupRestore;
 
@@ -852,18 +851,6 @@ public class WndSettings extends WndTabbed {
 				add(btnCheckUpdate);
 			}
 
-			if (!DeviceCompat.isDesktop()){
-				chkWifi = new CheckBox(Messages.get(this, "wifi")){
-					@Override
-					protected void onClick() {
-						super.onClick();
-						SPDSettings.WiFi(checked());
-					}
-				};
-				chkWifi.checked(SPDSettings.WiFi());
-				add(chkWifi);
-			}
-
 			//only shown on Android (iOS has sync, Desktop can access files)
 			if (DeviceCompat.isAndroid()) {
 
@@ -914,11 +901,6 @@ public class WndSettings extends WndTabbed {
 			if (chkBetas != null){
 				chkBetas.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = chkBetas.bottom();
-			}
-
-			if (chkWifi != null){
-				chkWifi.setRect(0, pos + GAP, width, BTN_HEIGHT);
-				pos = chkWifi.bottom();
 			}
 
 			if (sep2 != null){
