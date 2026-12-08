@@ -77,7 +77,9 @@ public class AboutScene extends PixelScene {
 				"源代码",
 				BrandLinks.SOURCE_URL,
 				"下载最新版本",
-				BrandLinks.UPDATE_URL);
+				BrandLinks.UPDATE_URL,
+				"GPL-3.0 许可证",
+				BrandLinks.LICENSE_URL);
 
 		float topY = insets.top + (landscape() ? 26 : 6);
 		ours.setRect((w - fullWidth)/2f, topY, colWidth, 0);
