@@ -201,7 +201,8 @@ public class WelcomeScene extends PixelScene {
 		RenderedTextBlock text = PixelScene.renderTextBlock(6);
 		String message;
 		if (previousVersion == 0 || SPDSettings.intro()) {
-			message = Document.INTROS.pageBody(0);
+			//本分支：首次进入显示自己的开场白，不再用上游世界观长文
+			message = Messages.get(this, "zd_intro");
 		} else if (previousVersion <= ShatteredPixelDungeon.versionCode) {
 			//本分支：不再显示上游的版本更新说明，只提示前往改动页
 			message = Messages.get(this, "zd_updated", BrandVersion.VERSION);
