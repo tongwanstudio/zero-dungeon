@@ -12,10 +12,19 @@ buildscript {
 def brandVersionFile = file('core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/BrandVersion.java')
 def brandVersionMatcher = (brandVersionFile.text =~ /VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"/)
 def brandVersionName = brandVersionMatcher.find() ? brandVersionMatcher.group(1) : '0.0.0'
-//所基于的上游版本码（Shattered Pixel Dungeon 4.0.3 = 932）。版本码必须高于它，
-//否则 Level/GamesInProgress 会把这些存档当作 v3.1.1 之前的老存档而拒绝读取。
-def appBaseVersionCode = 932
-def brandParts = brandVersionName.tokenize('.')
+//本改版的版本码起点：必须高于上游 4.0.3 的 932，也必须高于历史已发布的 932020，
+//否则 Level/GamesInProgress 会把存档当作 v3.1.1 之前的老存档而拒绝读取。
+def appVersionCodeBase = 933000
+
+//版本码 = 起点 + git 提交数，只增不减，与版本名完全解耦
+def appBuildNumber = 0
+try {
+    appBuildNumber = providers.exec {
+        commandLine 'git', 'rev-list', '--count', 'HEAD'
+    }.standardOutput.asText.get().trim().toInteger()
+} catch (Exception ignored) {
+    appBuildNumber = 0
+}
 
 allprojects {
 
@@ -24,8 +33,8 @@ allprojects {
         appPackageName = 'com.tongwan.zerodungeon'
 
         appVersionName = brandVersionName
-        //932 * 1000 + major*100 + minor*10 + patch，例：0.1.2 -> 932012
-        appVersionCode = appBaseVersionCode * 1000 + brandParts[0].toInteger()*100 + brandParts[1].toInteger()*10 + brandParts[2].toInteger()
+        //例：933000 + 13 次提交 -> 933013
+        appVersionCode = appVersionCodeBase + appBuildNumber
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
