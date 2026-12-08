@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.BrandLinks;
+import com.shatteredpixel.shatteredpixeldungeon.BrandVersion;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -787,6 +788,7 @@ public class WndSettings extends WndTabbed {
 		RenderedTextBlock title;
 		ColorBlock sep1;
 		CheckBox chkNews;
+		RenderedTextBlock txtCurVersion;
 		CheckBox chkUpdates;
 		StyledButton btnCheckUpdate;
 		CheckBox chkBetas;
@@ -849,6 +851,12 @@ public class WndSettings extends WndTabbed {
 					}
 				};
 				add(btnCheckUpdate);
+
+				//提示玩家自己对比版本号
+				txtCurVersion = PixelScene.renderTextBlock(
+						Messages.get(this, "current_version", BrandVersion.VERSION), 6);
+				txtCurVersion.hardlight(0x888888);
+				add(txtCurVersion);
 			}
 
 			//only shown on Android (iOS has sync, Desktop can access files)
@@ -896,6 +904,11 @@ public class WndSettings extends WndTabbed {
 			if (btnCheckUpdate != null){
 				btnCheckUpdate.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = btnCheckUpdate.bottom();
+			}
+
+			if (txtCurVersion != null){
+				txtCurVersion.setPos(width - txtCurVersion.width(), pos + 2);
+				pos = txtCurVersion.bottom();
 			}
 
 			if (chkBetas != null){
