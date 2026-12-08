@@ -37,7 +37,7 @@ public class BrandLinks {
 	public static final String SOURCE_URL = "https://www.1155wan.com/linghao-xiangsu-dilao#about";
 	public static final String STUDIO_URL = "https://www.1155wan.com/";
 	//GPL-3.0 要求随二进制提供许可证，关于页给全文入口
-	public static final String LICENSE_URL = "https://www.gnu.org/licenses/gpl-3.0.html";
+	public static final String LICENSE_URL = "https://www.1155wan.com/wp-content/uploads/2026/12/LICENSE.txt";
 
 	private static final String PLACEHOLDER = "#";
 
