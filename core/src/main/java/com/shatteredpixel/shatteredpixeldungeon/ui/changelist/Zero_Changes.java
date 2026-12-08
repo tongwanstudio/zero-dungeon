@@ -30,7 +30,8 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import java.util.ArrayList;
 
 /**
- * 本改版自身的更新记录。上游 Shattered Pixel Dungeon 的记录仍在 v0_X/v1_X… 中。
+ * 本作的更新记录。首个公开版本按「初始版本」呈现，
+ * 只写玩家能感知的内容，不罗列与上游的差异。
  */
 public class Zero_Changes {
 
@@ -43,7 +44,8 @@ public class Zero_Changes {
 		changeInfos.add(changes);
 
 		//版本号标题
-		changes = new ChangeInfo("v" + BrandVersion.VERSION, true, "");
+		changes = new ChangeInfo("v" + BrandVersion.VERSION, true,
+				Messages.get(ChangesScene.class, "zd_030_date"));
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
@@ -51,33 +53,28 @@ public class Zero_Changes {
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.PREFS),
-				Messages.get(ChangesScene.class, "zd_ver_title"),
-				Messages.get(ChangesScene.class, "zd_ver_body") ) );
+		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS),
+				Messages.get(ChangesScene.class, "zd_030_1_title"),
+				Messages.get(ChangesScene.class, "zd_030_1_body") ) );
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES),
-				Messages.get(ChangesScene.class, "zd_011_1_title"),
-				Messages.get(ChangesScene.class, "zd_011_1_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.NEWS),
-				Messages.get(ChangesScene.class, "zd_011_2_title"),
-				Messages.get(ChangesScene.class, "zd_011_2_body") ) );
-
-		//上一个版本
-		changes = new ChangeInfo("v0.1.0", false, null);
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.SHPX),
-				Messages.get(ChangesScene.class, "zd_010_1_title"),
-				Messages.get(ChangesScene.class, "zd_010_1_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.PREFS),
-				Messages.get(ChangesScene.class, "zd_010_2_title"),
-				Messages.get(ChangesScene.class, "zd_010_2_body") ) );
+		changes.addButton( new ChangeButton( Icons.get(Icons.TALENT),
+				Messages.get(ChangesScene.class, "zd_030_2_title"),
+				Messages.get(ChangesScene.class, "zd_030_2_body") ) );
 
 		changes.addButton( new ChangeButton( Icons.get(Icons.LANGS),
-				Messages.get(ChangesScene.class, "zd_010_3_title"),
-				Messages.get(ChangesScene.class, "zd_010_3_body") ) );
+				Messages.get(ChangesScene.class, "zd_030_3_title"),
+				Messages.get(ChangesScene.class, "zd_030_3_body") ) );
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.DATA),
+				Messages.get(ChangesScene.class, "zd_030_4_title"),
+				Messages.get(ChangesScene.class, "zd_030_4_body") ) );
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.GOLD),
+				Messages.get(ChangesScene.class, "zd_030_5_title"),
+				Messages.get(ChangesScene.class, "zd_030_5_body") ) );
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.INFO),
+				Messages.get(ChangesScene.class, "zd_030_6_title"),
+				Messages.get(ChangesScene.class, "zd_030_6_body") ) );
 	}
 }
