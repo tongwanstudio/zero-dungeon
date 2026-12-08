@@ -31,11 +31,11 @@ import com.watabou.noosa.Scene;
  */
 public class BrandLinks {
 
-	//TODO 正式链接就绪后替换这几个占位符
-	public static final String UPDATE_URL = "#";
-	public static final String COMMUNITY_URL = "#";
-	public static final String SOURCE_URL = "#";
-	public static final String STUDIO_URL = "#";
+	public static final String UPDATE_URL = "https://www.1155wan.com/linghao-xiangsu-dilao";
+	public static final String COMMUNITY_URL = "https://forum.1155wan.com/t/linghao-xiangsu-dilao";
+	//源代码下载入口统一由下载页提供，指向页面「关于」区
+	public static final String SOURCE_URL = "https://www.1155wan.com/linghao-xiangsu-dilao#about";
+	public static final String STUDIO_URL = "https://www.1155wan.com/";
 
 	private static final String PLACEHOLDER = "#";
 
