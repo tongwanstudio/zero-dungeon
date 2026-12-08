@@ -66,20 +66,36 @@ public class AboutScene extends PixelScene {
 		Component content = list.content();
 		content.clear();
 
+		//*** 本改版（置顶） ***
+
+		CreditsBlock ours = new CreditsBlock(true, Window.TITLE_COLOR,
+				"零号像素地牢",
+				null,
+				"v" + BrandVersion.VERSION + "\n非官方第三方改版，由_同万工作室_制作与维护\n游戏内容与原版一致，改动集中在界面、图标与各类入口\n整体以 GPL-3.0 授权",
+				"同万工作室官网",
+				BrandLinks.STUDIO_URL,
+				"源代码",
+				BrandLinks.SOURCE_URL);
+
+		float topY = insets.top + (landscape() ? 26 : 6);
+		ours.setRect((w - fullWidth)/2f, topY, colWidth, 0);
+		if (landscape()) ours.setRect((w - fullWidth)/2f - 6, topY, fullWidth, 0);
+		content.add(ours);
+
+		float creditsY = ours.bottom() + 12;
+
 		//*** Shattered Pixel Dungeon Credits ***
 
 		CreditsBlock shpx = new CreditsBlock(true, Window.SHPX_COLOR,
 				"Shattered Pixel Dungeon",
 				Icons.SHPX.get(),
-				"原作 Developed by: _Evan Debenham_\n基于 Shattered Pixel Dungeon " + BrandVersion.BASE_VERSION + "\n本版本为_非官方第三方修改版_，与原作者无关。原作官网 ShatteredPixel.com。\n修改部分 ©2026 同万工作室，整体以 GPL-3.0 授权。",
-				"源代码",
-				BrandLinks.SOURCE_URL,
-				"同万工作室官网",
-				BrandLinks.STUDIO_URL);
+				"原作 Developed by: _Evan Debenham_\n基于 Shattered Pixel Dungeon " + BrandVersion.BASE_VERSION + "\n原作官网 ShatteredPixel.com\n本版本与原作者无关",
+				"ShatteredPixel.com",
+				"https://ShatteredPixel.com");
 		if (landscape()){
-			shpx.setRect((w - fullWidth)/2f - 6, insets.top + 26, 120, 0);
+			shpx.setRect((w - fullWidth)/2f - 6, creditsY, 120, 0);
 		} else {
-			shpx.setRect((w - fullWidth)/2f, insets.top + 6, 120, 0);
+			shpx.setRect((w - fullWidth)/2f, creditsY, 120, 0);
 		}
 		content.add(shpx);
 
@@ -91,7 +107,7 @@ public class AboutScene extends PixelScene {
 				"https://www.alekskomitov.com/");
 		aleks.setSize(colWidth/2f, 0);
 		if (landscape()){
-			aleks.setPos(shpx.right(), insets.top+6);
+			aleks.setPos(shpx.right(), creditsY);
 		} else {
 			aleks.setPos(w/2f - colWidth/2f, shpx.bottom()+6);
 		}
