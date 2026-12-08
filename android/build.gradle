@@ -42,6 +42,11 @@ android {
                 storePassword keystoreProps.getProperty('storePassword')
                 keyAlias keystoreProps.getProperty('keyAlias')
                 keyPassword keystoreProps.getProperty('keyPassword')
+                //v1 兼容老系统（minSdk 21），v2/v3 供新系统校验并支持日后密钥轮换
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+                enableV4Signing false
             }
         }
     }

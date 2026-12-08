@@ -66,8 +66,12 @@ public class AndroidMissingNativesHandler extends Activity {
 		}
 
 		TextView text = new TextView(this);
-		String message = "Shattered Pixel Dungeon failed to access some of its internal code and cannot start!\n\n" +
-				"Try downloading the game from an official source if you haven't already. You can also screenshot this debug info and send it to the developer (Evan@ShatteredPixel.com):";
+		String message = "零号像素地牢 / Zero Pixel Dungeon\n\n"
+				+ "游戏无法加载内部运行库，启动失败。本版本仅支持 arm64-v8a 设备，"
+				+ "如果你是从第三方渠道安装的，请到官方下载页重新下载对应版本。\n\n"
+				+ "The game failed to load its native libraries and cannot start. "
+				+ "This build only supports arm64-v8a devices; please re-download from the official download page.\n\n"
+				+ "若问题依旧，可截图下方调试信息并反馈到社区：";
 
 		message += "\n\nPackage: " + getPackageName();
 		message += "\nVersion: " + versionName + " (" + versionCode + ")";
