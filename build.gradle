@@ -20,7 +20,7 @@ allprojects {
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
-        appAndroidCompileSDK = 35   //Android 16
+        appAndroidCompileSDK = 36   //Android 16 (androidx.core 1.17 要求)
         appAndroidMinSDK = 21       //Android 5.0
         appAndroidTargetSDK = 35    //Android 16
 
