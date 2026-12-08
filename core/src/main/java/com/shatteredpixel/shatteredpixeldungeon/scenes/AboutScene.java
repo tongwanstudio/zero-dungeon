@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
+import com.shatteredpixel.shatteredpixeldungeon.BrandLinks;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
@@ -69,9 +70,9 @@ public class AboutScene extends PixelScene {
 		CreditsBlock shpx = new CreditsBlock(true, Window.SHPX_COLOR,
 				"Shattered Pixel Dungeon",
 				Icons.SHPX.get(),
-				"原作 Developed by: _Evan Debenham_\nBased on Pixel Dungeon's open source\n本版本为_非官方第三方修改版_，与原作者无关。\n修改部分 ©2026 同万工作室，整体以 GPL-3.0 授权。",
-				"ShatteredPixel.com",
-				"https://ShatteredPixel.com");
+				"原作 Developed by: _Evan Debenham_\nBased on Pixel Dungeon's open source\n本版本为_非官方第三方修改版_，与原作者无关。原作官网 ShatteredPixel.com。\n修改部分 ©2026 同万工作室，整体以 GPL-3.0 授权。",
+				"源代码",
+				BrandLinks.SOURCE_URL);
 		if (landscape()){
 			shpx.setRect((w - fullWidth)/2f - 6, insets.top + 26, 120, 0);
 		} else {
@@ -331,7 +332,7 @@ public class AboutScene extends PixelScene {
 				linkButton = new PointerArea(0, 0, 0, 0){
 					@Override
 					protected void onClick( PointerEvent event ) {
-						ShatteredPixelDungeon.platform.openURI( linkUrl );
+						BrandLinks.open( linkUrl );
 					}
 				};
 				add(linkButton);

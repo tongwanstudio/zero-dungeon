@@ -20,7 +20,6 @@
 
 package com.shatteredpixel.shatteredpixeldungeon;
 
-import com.badlogic.gdx.Gdx;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toast;
@@ -35,6 +34,7 @@ public class BrandLinks {
 	public static final String NEWS_URL = "#";
 	public static final String UPDATE_URL = "#";
 	public static final String COMMUNITY_URL = "#";
+	public static final String SOURCE_URL = "#";
 
 	private static final String PLACEHOLDER = "#";
 
@@ -47,7 +47,7 @@ public class BrandLinks {
 			toast(Messages.get(BrandLinks.class, "pending"));
 			return;
 		}
-		Gdx.net.openURI(url);
+		ShatteredPixelDungeon.platform.openURI( url );
 	}
 
 	private static void toast( String text ){
