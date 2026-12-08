@@ -75,7 +75,9 @@ public class AboutScene extends PixelScene {
 				"同万工作室官网",
 				BrandLinks.STUDIO_URL,
 				"源代码",
-				BrandLinks.SOURCE_URL);
+				BrandLinks.SOURCE_URL,
+				"下载最新版本",
+				BrandLinks.UPDATE_URL);
 
 		float topY = insets.top + (landscape() ? 26 : 6);
 		ours.setRect((w - fullWidth)/2f, topY, colWidth, 0);
@@ -306,20 +308,13 @@ public class AboutScene extends PixelScene {
 		Flare flare;
 		RenderedTextBlock body;
 
-		RenderedTextBlock link;
-		ColorBlock linkUnderline;
-		PointerArea linkButton;
-
-		RenderedTextBlock link2;
-		ColorBlock linkUnderline2;
-		PointerArea linkButton2;
+		java.util.List<RenderedTextBlock> links = new java.util.ArrayList<>();
+		java.util.List<ColorBlock> linkUnderlines = new java.util.ArrayList<>();
+		java.util.List<PointerArea> linkButtons = new java.util.ArrayList<>();
 
 		//many elements can be null, but body is assumed to have content.
-		private CreditsBlock(boolean large, int highlight, String title, Image avatar, String body, String linkText, String linkUrl){
-			this(large, highlight, title, avatar, body, linkText, linkUrl, null, null);
-		}
-
-		private CreditsBlock(boolean large, int highlight, String title, Image avatar, String body, String linkText, String linkUrl, String linkText2, String linkUrl2){
+		//links come in text/url pairs, 0~3 pairs supported
+		private CreditsBlock(boolean large, int highlight, String title, Image avatar, String body, final String... links){
 			super();
 
 			this.large = large;
@@ -345,43 +340,31 @@ public class AboutScene extends PixelScene {
 			if (large) this.body.align(RenderedTextBlock.CENTER_ALIGN);
 			add(this.body);
 
-			if (linkText != null && linkUrl != null){
+			int color = 0xFFFFFFFF;
+			if (highlight != -1) color = 0xFF000000 | highlight;
 
-				int color = 0xFFFFFFFF;
-				if (highlight != -1) color = 0xFF000000 | highlight;
-				this.linkUnderline = new ColorBlock(1, 1, color);
-				add(this.linkUnderline);
+			for (int i = 0; i + 1 < links.length; i += 2){
+				final String url = links[i+1];
+				if (links[i] == null || url == null) continue;
 
-				this.link = PixelScene.renderTextBlock(linkText, 6);
-				if (highlight != -1) this.link.hardlight(highlight);
-				add(this.link);
+				ColorBlock underline = new ColorBlock(1, 1, color);
+				add(underline);
+				linkUnderlines.add(underline);
 
-				linkButton = new PointerArea(0, 0, 0, 0){
+				RenderedTextBlock text = PixelScene.renderTextBlock(links[i], 6);
+				if (highlight != -1) text.hardlight(highlight);
+				add(text);
+				this.links.add(text);
+
+				PointerArea area = new PointerArea(0, 0, 0, 0){
 					@Override
 					protected void onClick( PointerEvent event ) {
-						BrandLinks.open( linkUrl );
+						BrandLinks.open( url );
 					}
 				};
-				add(linkButton);
-
-				if (linkText2 != null && linkUrl2 != null){
-					this.linkUnderline2 = new ColorBlock(1, 1, color);
-					add(this.linkUnderline2);
-
-					this.link2 = PixelScene.renderTextBlock(linkText2, 6);
-					if (highlight != -1) this.link2.hardlight(highlight);
-					add(this.link2);
-
-					linkButton2 = new PointerArea(0, 0, 0, 0){
-						@Override
-						protected void onClick( PointerEvent event ) {
-							BrandLinks.open( linkUrl2 );
-						}
-					};
-					add(linkButton2);
-				}
+				add(area);
+				linkButtons.add(area);
 			}
-
 		}
 
 		@Override
@@ -440,44 +423,56 @@ public class AboutScene extends PixelScene {
 
 			}
 
-			if (link != null){
+			if (!links.isEmpty()){
 				if (large) topY += 1;
-				float linkY = topY;
 				float gap = 8;
 
-				if (link2 != null){
-					link.maxWidth((int)width());
-					link2.maxWidth((int)width());
-					float totalW = link.width() + gap + link2.width();
-					float lx = x + (width() - totalW)/2f;
-					link.setPos( lx, linkY );
-					link2.setPos( lx + link.width() + gap, linkY );
-
-					linkButton2.x = link2.left()-1;
-					linkButton2.y = link2.top()-1;
-					linkButton2.width = link2.width()+2;
-					linkButton2.height = link2.height()+2;
-
-					linkUnderline2.size(link2.width(), PixelScene.align(0.49f));
-					linkUnderline2.x = link2.left();
-					linkUnderline2.y = link2.bottom()+1;
-
-					topY += Math.max(link.height(), link2.height()) + 2;
-				} else {
-					link.maxWidth((int)width());
-					link.setPos( x + (width() - link.width())/2f, linkY);
-					topY += link.height() + 2;
+				for (RenderedTextBlock l : links){
+					l.maxWidth((int)width());
 				}
 
-				linkButton.x = link.left()-1;
-				linkButton.y = link.top()-1;
-				linkButton.width = link.width()+2;
-				linkButton.height = link.height()+2;
+				//先把链接按宽度折行，再逐行居中
+				java.util.List<java.util.List<Integer>> rows = new java.util.ArrayList<>();
+				java.util.List<Integer> row = new java.util.ArrayList<>();
+				float rowW = 0;
+				for (int i = 0; i < links.size(); i++){
+					float w = links.get(i).width();
+					if (!row.isEmpty() && rowW + gap + w > width()){
+						rows.add(row);
+						row = new java.util.ArrayList<>();
+						rowW = 0;
+					}
+					rowW += (row.isEmpty() ? 0 : gap) + w;
+					row.add(i);
+				}
+				if (!row.isEmpty()) rows.add(row);
 
-				linkUnderline.size(link.width(), PixelScene.align(0.49f));
-				linkUnderline.x = link.left();
-				linkUnderline.y = link.bottom()+1;
+				for (java.util.List<Integer> r : rows){
+					float totalW = 0;
+					for (int i : r) totalW += links.get(i).width();
+					totalW += gap * (r.size() - 1);
 
+					float lx = x + (width() - totalW)/2f;
+					float lineH = 0;
+					for (int i : r){
+						RenderedTextBlock l = links.get(i);
+						l.setPos( lx, topY );
+						lx += l.width() + gap;
+						lineH = Math.max(lineH, l.height());
+
+						ColorBlock u = linkUnderlines.get(i);
+						u.size(l.width(), PixelScene.align(0.49f));
+						u.x = l.left();
+						u.y = l.bottom()+1;
+
+						PointerArea a = linkButtons.get(i);
+						a.x = l.left()-1;
+						a.y = l.top()-1;
+						a.width = l.width()+2;
+						a.height = l.height()+2;
+					}
+					topY += lineH + 2;
+				}
 			}
 
 			topY -= 2;

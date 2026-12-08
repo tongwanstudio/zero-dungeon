@@ -22,10 +22,9 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.shatteredpixel.shatteredpixeldungeon.BrandLinks;
-import com.shatteredpixel.shatteredpixeldungeon.BrandVersion;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
+import com.shatteredpixel.shatteredpixeldungeon.BrandVersion;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.ArabicUtils;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
@@ -790,7 +789,6 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkNews;
 		RenderedTextBlock txtCurVersion;
 		CheckBox chkUpdates;
-		StyledButton btnCheckUpdate;
 		CheckBox chkBetas;
 		ColorBlock sep2;
 		RedButton btnBackupRestore;
@@ -842,22 +840,13 @@ public class WndSettings extends WndTabbed {
 					chkBetas.checked(SPDSettings.betas());
 					add(chkBetas);
 				}
-			} else {
-				//官方更新检查已关闭，改为打开外链
-				btnCheckUpdate = new StyledButton(Chrome.Type.GREY_BUTTON, Messages.get(this, "updates")){
-					@Override
-					protected void onClick() {
-						BrandLinks.open( BrandLinks.UPDATE_URL );
-					}
-				};
-				add(btnCheckUpdate);
-
-				//提示玩家自己对比版本号
-				txtCurVersion = PixelScene.renderTextBlock(
-						Messages.get(this, "current_version", BrandVersion.VERSION), 6);
-				txtCurVersion.hardlight(0x888888);
-				add(txtCurVersion);
 			}
+
+			//版本号常驻，方便玩家对照下载页；下载入口已移到关于页
+			txtCurVersion = PixelScene.renderTextBlock(
+					Messages.get(this, "current_version", BrandVersion.VERSION), 6);
+			txtCurVersion.hardlight(0x888888);
+			add(txtCurVersion);
 
 			//only shown on Android (iOS has sync, Desktop can access files)
 			if (DeviceCompat.isAndroid()) {
@@ -901,16 +890,6 @@ public class WndSettings extends WndTabbed {
 				}
 			}
 
-			if (btnCheckUpdate != null){
-				btnCheckUpdate.setRect(0, pos + GAP, width, BTN_HEIGHT);
-				pos = btnCheckUpdate.bottom();
-			}
-
-			if (txtCurVersion != null){
-				txtCurVersion.setPos(width - txtCurVersion.width(), pos + 2);
-				pos = txtCurVersion.bottom();
-			}
-
 			if (chkBetas != null){
 				chkBetas.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = chkBetas.bottom();
@@ -925,6 +904,11 @@ public class WndSettings extends WndTabbed {
 			if (btnBackupRestore != null){
 				btnBackupRestore.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = btnBackupRestore.bottom();
+			}
+
+			if (txtCurVersion != null){
+				txtCurVersion.setPos(width - txtCurVersion.width(), pos + 2);
+				pos = txtCurVersion.bottom();
 			}
 
 			height = pos;

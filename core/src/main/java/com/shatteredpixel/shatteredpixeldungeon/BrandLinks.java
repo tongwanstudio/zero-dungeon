@@ -32,7 +32,6 @@ import com.watabou.noosa.Scene;
 public class BrandLinks {
 
 	//TODO 正式链接就绪后替换这几个占位符
-	public static final String NEWS_URL = "#";
 	public static final String UPDATE_URL = "#";
 	public static final String COMMUNITY_URL = "#";
 	public static final String SOURCE_URL = "#";
