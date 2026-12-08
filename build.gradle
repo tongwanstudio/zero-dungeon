@@ -8,15 +8,24 @@ buildscript {
     }
 }
 
+//版本号唯一来源：BrandVersion.java（此处解析，避免两处手改不同步）
+def brandVersionFile = file('core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/BrandVersion.java')
+def brandVersionMatcher = (brandVersionFile.text =~ /VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"/)
+def brandVersionName = brandVersionMatcher.find() ? brandVersionMatcher.group(1) : '0.0.0'
+//所基于的上游版本码（Shattered Pixel Dungeon 4.0.3 = 932）。版本码必须高于它，
+//否则 Level/GamesInProgress 会把这些存档当作 v3.1.1 之前的老存档而拒绝读取。
+def appBaseVersionCode = 932
+def brandParts = brandVersionName.tokenize('.')
+
 allprojects {
 
     ext {
         appName = '零号像素地牢'
         appPackageName = 'com.tongwan.zerodungeon'
 
-        //Full releases gets +2 on version code, needed for an F-Droid quirk
-        appVersionCode = 3
-        appVersionName = '0.1.2'
+        appVersionName = brandVersionName
+        //932 * 1000 + major*100 + minor*10 + patch，例：0.1.2 -> 932012
+        appVersionCode = appBaseVersionCode * 1000 + brandParts[0].toInteger()*100 + brandParts[1].toInteger()*10 + brandParts[2].toInteger()
 
         appJavaCompatibility = JavaVersion.VERSION_11
 

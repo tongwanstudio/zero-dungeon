@@ -51,6 +51,10 @@ public class Zero_Changes {
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
+		changes.addButton( new ChangeButton( Icons.get(Icons.PREFS),
+				Messages.get(ChangesScene.class, "zd_ver_title"),
+				Messages.get(ChangesScene.class, "zd_ver_body") ) );
+
 		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES),
 				Messages.get(ChangesScene.class, "zd_011_1_title"),
 				Messages.get(ChangesScene.class, "zd_011_1_body") ) );
