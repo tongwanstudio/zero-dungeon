@@ -1,3 +1,7 @@
+> **本仓库是「零号像素地牢 / Zero Pixel Dungeon」的源码，为 Shattered Pixel Dungeon 4.0.3 的非官方第三方改版，已被修改（最近修改 2026-12-09）。**
+> 改动清单见 [MODIFICATIONS.md](MODIFICATIONS.md)，第三方资源署名见 [NOTICE.md](NOTICE.md)，授权为 GPL-3.0（全文见 [LICENSE.txt](LICENSE.txt)）。
+> 下载页：https://www.1155wan.com/linghao-xiangsu-dilao ｜ 社区：https://forum.1155wan.com/t/linghao-xiangsu-dilao
+
 # Shattered Pixel Dungeon
 
 [Shattered Pixel Dungeon](https://shatteredpixel.com/shatteredpd/) is an open-source traditional roguelike dungeon crawler with randomized levels and enemies, and hundreds of items to collect and use. It's based on the [source code of Pixel Dungeon](https://github.com/00-Evan/pixel-dungeon-gradle), by [Watabou](https://watabou.itch.io/).

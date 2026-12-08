@@ -1,0 +1,49 @@
+# 本改版的修改说明
+
+本目录是 **零号像素地牢（Zero Pixel Dungeon）** 的完整源码，它是
+[Shattered Pixel Dungeon](https://shatteredpixel.com/shatteredpd/) 的非官方第三方改版。
+
+依据 GNU GPL-3.0 第 5(a) 条，此处显著声明：**本版本已被修改，修改日期自 2026 年 11 月起，最近一次修改 2026-12-09。**
+
+## 上游来源
+
+| 项目 | 说明 |
+|---|---|
+| 上游项目 | Shattered Pixel Dungeon 4.0.3 |
+| 上游作者 | Evan Debenham |
+| 上游源码 | https://github.com/00-Evan/shattered-pixel-dungeon |
+| 上游协议 | GNU GPL-3.0 |
+| 更上游 | Pixel Dungeon，作者 Watabou，https://watabou.itch.io/ |
+
+## 本改版做了什么
+
+本改版**不改变游戏玩法、数值、关卡与平衡性**，改动集中在品牌、界面与入口三块：
+
+- **品牌替换**：应用名、包名（`com.tongwan.zerodungeon`）、图标、启动页、关于页改为「零号像素地牢 / Zero Pixel Dungeon」，署名方为同万工作室。
+- **语言包裁剪**：仅保留简体中文与 English，删除其余语言资产。
+- **界面重排**：标题页、改动页、关于页重新排版；设置页「网络设置」改为「数据设置」，只保留存档备份与恢复、版本号显示。
+- **下载与更新入口**：取消应用内联网检查更新，改为跳转下载页；下载入口集中在关于页与数据设置页。
+- **外链管理**：社区、官网、下载页、源码入口统一由 `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/BrandLinks.java` 管理。
+- **构建调整**：仅输出 arm64-v8a；版本码改为 `933000 + git 提交数`。
+
+具体逐条改动可用 `git log` 在本仓库查看，每个提交都写明了改动范围。
+
+## 未改动的部分
+
+游戏内容、美术资源、音乐与音效均沿用上游或其原始来源，未作改动。相应的第三方署名见 `NOTICE.md`，以及游戏内「关于」页。
+
+## 授权
+
+本改版整体以 **GNU GPL-3.0** 授权发布，许可证全文见 `LICENSE.txt`。
+分发本改版的二进制（APK）时，对应源码可从下载页获取：
+https://www.1155wan.com/linghao-xiangsu-dilao
+
+## 免责
+
+本版本与 Shattered Pixel Dungeon 原作者 Evan Debenham 无关，未获其背书。
+原作者与上游项目不对本改版的任何问题负责。
+
+## 联系
+
+同万工作室 · https://www.1155wan.com/
+社区 · https://forum.1155wan.com/t/linghao-xiangsu-dilao

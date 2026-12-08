@@ -1,0 +1,51 @@
+# 第三方资源与署名
+
+本改版继承了 Shattered Pixel Dungeon 及其上游 Pixel Dungeon 的全部资源与署名要求。
+分发时请一并保留本文件与游戏内「关于」页的署名内容。
+
+## 代码
+
+| 项目 | 作者 | 协议 |
+|---|---|---|
+| Shattered Pixel Dungeon | Evan Debenham | GPL-3.0 |
+| Pixel Dungeon（更上游） | Watabou | GPL-3.0 |
+| libGDX | libGDX 团队 | Apache-2.0 |
+
+## 美术
+
+游戏内像素美术由 Evan Debenham 绘制（Shattered Pixel Dungeon）。
+本改版新增的图标、标题字与页面插画由同万工作室制作，随本改版以 GPL-3.0 一并授权。
+
+## 音乐
+
+音乐由 **Cube Code** 创作，随 Shattered Pixel Dungeon 一并分发。
+
+## 音效
+
+以下音效取自 [freesound.org](https://www.freesound.org)：
+
+**Creative Commons Attribution（CC-BY）**
+
+- _SFX ATTACK SWORD 001.wav_ — JoelAudio
+- _Pack: Slingshots and Longbows_ — saturdaysoundguy
+- _Cracking/Crunching, A.wav_ — InspectorJ
+- _Extracting a sword.mp3_ — Taira Komori
+- _Pack: Uni Sound Library_ — timmy h123
+
+**Creative Commons Zero（CC0）**
+
+- _Pack: Movie Foley: Swords_ — Black Snow
+- _machine gun shot 2.flac_ — qubodup
+- _m240h machine gun burst 4.flac_ — qubodup
+- _Pack: Onomatopoeia_ — Adam N
+- _Pack: Watermelon_ — lolamadeus
+- _metal chain_ — Mediapaja2009
+- _Pack: Sword Clashes Pack_ — JohnBuhr
+- _Pack: Metal Clangs and Pings_ — wilhellboy
+- _Pack: Stabbing Stomachs & Crushing Skulls_ — TheFilmLook
+- _Sheep bleating_ — zachrau
+- _Lemon,Juicy,Squeeze,Fruit.wav_ — Filipe Chagas
+- _Lemon,Squeeze,Squishy,Fruit.wav_ — Filipe Chagas
+
+以上逐条署名同时收录在游戏内「关于」页，代码位置：
+`core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/scenes/AboutScene.java`
