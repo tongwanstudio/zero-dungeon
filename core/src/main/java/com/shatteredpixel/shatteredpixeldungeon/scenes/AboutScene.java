@@ -72,7 +72,9 @@ public class AboutScene extends PixelScene {
 				Icons.SHPX.get(),
 				"原作 Developed by: _Evan Debenham_\nBased on Pixel Dungeon's open source\n本版本为_非官方第三方修改版_，与原作者无关。原作官网 ShatteredPixel.com。\n修改部分 ©2026 同万工作室，整体以 GPL-3.0 授权。",
 				"源代码",
-				BrandLinks.SOURCE_URL);
+				BrandLinks.SOURCE_URL,
+				"同万工作室官网",
+				BrandLinks.STUDIO_URL);
 		if (landscape()){
 			shpx.setRect((w - fullWidth)/2f - 6, insets.top + 26, 120, 0);
 		} else {
@@ -291,8 +293,16 @@ public class AboutScene extends PixelScene {
 		ColorBlock linkUnderline;
 		PointerArea linkButton;
 
+		RenderedTextBlock link2;
+		ColorBlock linkUnderline2;
+		PointerArea linkButton2;
+
 		//many elements can be null, but body is assumed to have content.
 		private CreditsBlock(boolean large, int highlight, String title, Image avatar, String body, String linkText, String linkUrl){
+			this(large, highlight, title, avatar, body, linkText, linkUrl, null, null);
+		}
+
+		private CreditsBlock(boolean large, int highlight, String title, Image avatar, String body, String linkText, String linkUrl, String linkText2, String linkUrl2){
 			super();
 
 			this.large = large;
@@ -336,6 +346,23 @@ public class AboutScene extends PixelScene {
 					}
 				};
 				add(linkButton);
+
+				if (linkText2 != null && linkUrl2 != null){
+					this.linkUnderline2 = new ColorBlock(1, 1, color);
+					add(this.linkUnderline2);
+
+					this.link2 = PixelScene.renderTextBlock(linkText2, 6);
+					if (highlight != -1) this.link2.hardlight(highlight);
+					add(this.link2);
+
+					linkButton2 = new PointerArea(0, 0, 0, 0){
+						@Override
+						protected void onClick( PointerEvent event ) {
+							BrandLinks.open( linkUrl2 );
+						}
+					};
+					add(linkButton2);
+				}
 			}
 
 		}
@@ -398,9 +425,32 @@ public class AboutScene extends PixelScene {
 
 			if (link != null){
 				if (large) topY += 1;
-				link.maxWidth((int)width());
-				link.setPos( x + (width() - link.width())/2f, topY);
-				topY += link.height() + 2;
+				float linkY = topY;
+				float gap = 8;
+
+				if (link2 != null){
+					link.maxWidth((int)width());
+					link2.maxWidth((int)width());
+					float totalW = link.width() + gap + link2.width();
+					float lx = x + (width() - totalW)/2f;
+					link.setPos( lx, linkY );
+					link2.setPos( lx + link.width() + gap, linkY );
+
+					linkButton2.x = link2.left()-1;
+					linkButton2.y = link2.top()-1;
+					linkButton2.width = link2.width()+2;
+					linkButton2.height = link2.height()+2;
+
+					linkUnderline2.size(link2.width(), PixelScene.align(0.49f));
+					linkUnderline2.x = link2.left();
+					linkUnderline2.y = link2.bottom()+1;
+
+					topY += Math.max(link.height(), link2.height()) + 2;
+				} else {
+					link.maxWidth((int)width());
+					link.setPos( x + (width() - link.width())/2f, linkY);
+					topY += link.height() + 2;
+				}
 
 				linkButton.x = link.left()-1;
 				linkButton.y = link.top()-1;

@@ -380,7 +380,7 @@ public class TitleScene extends PixelScene {
 		@Override
 		protected void onClick() {
 			super.onClick();
-			BrandLinks.open( BrandLinks.NEWS_URL );
+			BrandLinks.open( BrandLinks.COMMUNITY_URL );
 		}
 	}
 

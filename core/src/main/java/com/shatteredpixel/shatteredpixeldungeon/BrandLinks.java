@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Toast;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.Scene;
 
 /**
@@ -35,6 +36,7 @@ public class BrandLinks {
 	public static final String UPDATE_URL = "#";
 	public static final String COMMUNITY_URL = "#";
 	public static final String SOURCE_URL = "#";
+	public static final String STUDIO_URL = "#";
 
 	private static final String PLACEHOLDER = "#";
 
@@ -50,15 +52,38 @@ public class BrandLinks {
 		ShatteredPixelDungeon.platform.openURI( url );
 	}
 
+	private static Toast currentToast;
+
 	private static void toast( String text ){
 		Scene scene = ShatteredPixelDungeon.scene();
 		if (scene == null || PixelScene.uiCamera == null) {
 			return;
 		}
-		Toast t = new Toast( text );
-		t.camera = PixelScene.uiCamera;
-		t.setPos( (PixelScene.uiCamera.width - t.width())/2, PixelScene.uiCamera.height - 60 );
-		scene.add( t );
+		dismissToast();
+		currentToast = new Toast( text ){
+			private float life = 3f;
+			@Override
+			protected void onClose(){
+				dismissToast();
+			}
+			@Override
+			public void update(){
+				super.update();
+				life -= Game.elapsed;
+				if (life <= 0f) dismissToast();
+			}
+		};
+		currentToast.camera = PixelScene.uiCamera;
+		currentToast.setPos( (PixelScene.uiCamera.width - currentToast.width())/2, PixelScene.uiCamera.height - 60 );
+		scene.add( currentToast );
+	}
+
+	private static void dismissToast(){
+		if (currentToast != null){
+			if (currentToast.parent != null) currentToast.parent.remove( currentToast );
+			currentToast.destroy();
+			currentToast = null;
+		}
 	}
 
 }

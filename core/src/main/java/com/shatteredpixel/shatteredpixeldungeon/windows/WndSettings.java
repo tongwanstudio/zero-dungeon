@@ -1114,9 +1114,9 @@ public class WndSettings extends WndTabbed {
 			sep1 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep1);
 
-			final ArrayList<Languages> langs = new ArrayList<>(Arrays.asList(Languages.values()));
+			final ArrayList<Languages> langs = new ArrayList<>(Arrays.asList(Languages.SUPPORTED));
 
-			Languages nativeLang = Languages.matchLocale(Locale.getDefault());
+			Languages nativeLang = Languages.matchSupportedLocale(Locale.getDefault());
 			langs.remove(nativeLang);
 			//move the native language to the top.
 			langs.add(0, nativeLang);

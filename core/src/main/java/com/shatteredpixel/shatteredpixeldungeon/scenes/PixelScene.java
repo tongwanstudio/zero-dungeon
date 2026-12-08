@@ -135,7 +135,9 @@ public class PixelScene extends Scene {
 		defaultZoom = SPDSettings.scale();
 
 		if (defaultZoom < Math.ceil( Game.density * 2 ) || defaultZoom > maxDefaultZoom){
-			defaultZoom = (int)GameMath.gate(2, (int)Math.ceil( Game.density * scaleFactor ), maxDefaultZoom);
+			//本分支：默认使用界面尺寸滑块的中间档
+			int minZoomOpt = (int)Math.ceil( Game.density * 2 );
+			defaultZoom = (int)GameMath.gate(2, (minZoomOpt + maxDefaultZoom) / 2, maxDefaultZoom);
 
 			if (SPDSettings.interfaceSize() > 0 && defaultZoom < (maxDefaultZoom+1)/2){
 				defaultZoom = (maxDefaultZoom+1)/2;

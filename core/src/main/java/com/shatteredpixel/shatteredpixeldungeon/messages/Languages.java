@@ -53,6 +53,29 @@ public enum Languages {
 	//BASQUE("euskara",     "eu", Status.X_UNFIN, new String[]{"Deathrevenge", "Osoitz"}, null),
 	ESPERANTO("esperanto",  "eo", Status.O_COMPLETE, new String[]{"Verdulo"}, new String[]{"Raizin", "Rwelean", "kameluloj"});
 
+	//本分支只保留中文与英文两种语言
+	public static final Languages[] SUPPORTED = { ENGLISH, CHI_SMPL };
+
+	public static boolean isSupported( Languages lang ){
+		for (Languages l : SUPPORTED){
+			if (l == lang) return true;
+		}
+		return false;
+	}
+
+	//把不支持的语言回退到英文（中文设备回退到简体中文）
+	public static Languages supportedOrFallback( Languages lang ){
+		if (isSupported(lang)) return lang;
+		return ENGLISH;
+	}
+
+	public static Languages matchSupportedLocale( Locale locale ){
+		Languages lang = matchLocale(locale);
+		if (isSupported(lang)) return lang;
+		if (locale != null && "zh".equals(locale.getLanguage())) return CHI_SMPL;
+		return ENGLISH;
+	}
+
 	public enum Status{
 		//below 80% translated languages are not added or removed
 		X_UNFINISH, //unfinished, ~80-99% translated
