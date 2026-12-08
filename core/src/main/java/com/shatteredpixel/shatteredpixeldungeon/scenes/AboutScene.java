@@ -71,7 +71,7 @@ public class AboutScene extends PixelScene {
 		CreditsBlock ours = new CreditsBlock(true, Window.TITLE_COLOR,
 				"零号像素地牢",
 				Icons.ZERO.get(),
-				"v" + BrandVersion.VERSION + "\n非官方第三方改版，由_同万工作室_制作与维护\n游戏内容与原版一致，改动集中在界面、图标与各类入口\n整体以 GPL-3.0 授权",
+				"v" + BrandVersion.VERSION + "\nPANDO 社区出品 · 同万工作室制作与维护\n基于 Shattered Pixel Dungeon 4.0.3 的非官方改版，改动集中在界面、图标与各类入口\n整体以 GPL-3.0 授权",
 				"同万工作室官网",
 				BrandLinks.STUDIO_URL,
 				"源代码",
