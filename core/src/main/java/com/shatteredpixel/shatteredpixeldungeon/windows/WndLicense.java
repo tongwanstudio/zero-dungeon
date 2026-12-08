@@ -42,12 +42,16 @@ import java.util.List;
 public class WndLicense extends Window {
 
 	private static final String ASSET = "LICENSE.txt";
-	private static final int CHARS_PER_PAGE = 1200;
+	private static final int CHARS_PER_PAGE = 900;
+
+	private static final int MAX_WIDTH = 135;
+	private static final int BTN_HEIGHT = 16;
+	private static final int BTN_WIDTH = 20;
 
 	private static List<String> pages;
 
 	private int page = 0;
-	private float innerW;
+	private float winW, winH;
 	private ScrollPane scroll;
 	private StyledButton btnPrev, btnNext;
 	private RenderedTextBlock pageLabel;
@@ -57,43 +61,43 @@ public class WndLicense extends Window {
 
 		if (pages == null) pages = load();
 
-		float w = Math.min(300, Camera.main.width - 24);
-		float h = Math.min(Camera.main.height - 40, 340);
+		// 以 UI 相机尺寸为准：Window 自带的 camera 与它同缩放，窗口才不会偏出屏幕
+		Camera cam = PixelScene.uiCamera != null ? PixelScene.uiCamera : Camera.main;
 
-		innerW = w - 2;
+		winW = Math.min(MAX_WIDTH, cam.width);
+		winH = Math.min(cam.height - 20, 200);
+
+		// 先定窗口尺寸，后面的坐标都基于 winW / winH
+		resize((int) winW, (int) winH);
 
 		scroll = new ScrollPane(new Component());
 		add(scroll);
-		scroll.setRect(0, 0, w, h - 30);
+		scroll.setRect(0, 0, winW, winH - BTN_HEIGHT - 2);
 
-		btnPrev = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "<", 8) {
+		btnPrev = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "<", 6) {
 			@Override
 			protected void onClick() {
 				super.onClick();
 				show(page - 1);
 			}
 		};
-		btnPrev.setRect(0, h - 26, 32, 20);
+		btnPrev.setRect(0, winH - BTN_HEIGHT, BTN_WIDTH, BTN_HEIGHT);
 		add(btnPrev);
 
-		btnNext = new StyledButton(Chrome.Type.GREY_BUTTON_TR, ">", 8) {
+		btnNext = new StyledButton(Chrome.Type.GREY_BUTTON_TR, ">", 6) {
 			@Override
 			protected void onClick() {
 				super.onClick();
 				show(page + 1);
 			}
 		};
-		btnNext.setRect(w - 32, h - 26, 32, 20);
+		btnNext.setRect(winW - BTN_WIDTH, winH - BTN_HEIGHT, BTN_WIDTH, BTN_HEIGHT);
 		add(btnNext);
 
-		pageLabel = PixelScene.renderTextBlock(Messages.get(this, "page"), 6);
-		pageLabel.align(RenderedTextBlock.CENTER_ALIGN);
-		pageLabel.maxWidth((int) (w - 70));
+		pageLabel = PixelScene.renderTextBlock(Messages.get(this, "index", 1, pages.size()), 6);
 		add(pageLabel);
 
 		show(0);
-
-		resize((int) w, (int) h);
 	}
 
 	private void show(int idx) {
@@ -103,16 +107,18 @@ public class WndLicense extends Window {
 		content.clear();
 
 		RenderedTextBlock body = PixelScene.renderTextBlock(pages.get(page), 6);
-		body.maxWidth((int) innerW);
-		body.setPos(0, 0);
+		body.maxWidth((int) winW - 2);
+		body.setPos(1, 0);
 		content.add(body);
-		content.setSize(innerW, body.height());
+		content.setSize(winW, body.height());
 
 		scroll.scrollTo(0, 0);
-		scroll.setRect(scroll.left(), scroll.top(), scroll.width(), scroll.height());
 
 		pageLabel.text(Messages.get(this, "index", page + 1, pages.size()));
-		pageLabel.setPos((width - pageLabel.width()) / 2f, height - 24);
+		pageLabel.maxWidth((int) (winW - BTN_WIDTH * 2 - 2));
+		pageLabel.align(RenderedTextBlock.CENTER_ALIGN);
+		pageLabel.setPos(BTN_WIDTH + 1 + (winW - BTN_WIDTH * 2 - 2 - pageLabel.width()) / 2f,
+				winH - BTN_HEIGHT + (BTN_HEIGHT - pageLabel.height()) / 2f);
 		PixelScene.align(pageLabel);
 
 		btnPrev.enable(page > 0);
