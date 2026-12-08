@@ -785,12 +785,9 @@ public class WndSettings extends WndTabbed {
 	private static class DataTab extends Component{
 
 		RenderedTextBlock title;
-		ColorBlock sep1;
 		CheckBox chkNews;
-		RenderedTextBlock txtCurVersion;
 		CheckBox chkUpdates;
 		CheckBox chkBetas;
-		ColorBlock sep2;
 		RedButton btnBackupRestore;
 
 		@Override
@@ -798,9 +795,6 @@ public class WndSettings extends WndTabbed {
 			title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
 			title.hardlight(TITLE_COLOR);
 			add(title);
-
-			sep1 = new ColorBlock(1, 1, 0xFF000000);
-			add(sep1);
 
 			//官方新闻拉取已关闭，开关不再有意义
 			if (News.supportsNews()) {
@@ -842,17 +836,8 @@ public class WndSettings extends WndTabbed {
 				}
 			}
 
-			//版本号常驻，方便玩家对照下载页；下载入口已移到关于页
-			txtCurVersion = PixelScene.renderTextBlock(
-					Messages.get(this, "current_version", BrandVersion.VERSION), 6);
-			txtCurVersion.hardlight(0x888888);
-			add(txtCurVersion);
-
 			//only shown on Android (iOS has sync, Desktop can access files)
 			if (DeviceCompat.isAndroid()) {
-
-				sep2 = new ColorBlock(1, 1, 0xFF000000);
-				add(sep2);
 
 				btnBackupRestore = new RedButton( Messages.get(this, "backup") ){
 					@Override
@@ -871,10 +856,9 @@ public class WndSettings extends WndTabbed {
 		@Override
 		protected void layout() {
 			title.setPos((width - title.width())/2, y + GAP);
-			sep1.size(width, 1);
-			sep1.y = title.bottom() + 3*GAP;
 
-			float pos = sep1.y + 1 + GAP;
+			float pos = title.bottom() + 3*GAP;
+
 			if (chkNews != null && width > 200 && chkUpdates != null){
 				chkNews.setRect(0, pos, width/2-1, BTN_HEIGHT);
 				chkUpdates.setRect(chkNews.right() + GAP, chkNews.top(), width/2-1, BTN_HEIGHT);
@@ -895,20 +879,9 @@ public class WndSettings extends WndTabbed {
 				pos = chkBetas.bottom();
 			}
 
-			if (sep2 != null){
-				sep2.size(width, 1);
-				sep2.y = pos + GAP;
-				pos = sep2.y + 1;
-			}
-
 			if (btnBackupRestore != null){
 				btnBackupRestore.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = btnBackupRestore.bottom();
-			}
-
-			if (txtCurVersion != null){
-				txtCurVersion.setPos(width - txtCurVersion.width(), pos + 2);
-				pos = txtCurVersion.bottom();
 			}
 
 			height = pos;
