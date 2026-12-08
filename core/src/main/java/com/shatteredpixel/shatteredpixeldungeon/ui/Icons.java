@@ -136,7 +136,8 @@ public enum Icons {
 	CUBE_CODE,
 	PURIGRO,
 	ARCNOR,
-	ALASTAIR;
+	ALASTAIR,
+	ZERO;
 
 	public Image get() {
 		return get( this );
@@ -440,6 +441,10 @@ public enum Icons {
 				break;
 			case ALASTAIR:
 				icon.frame( icon.texture.uvRectBySize( 192, 96, 32, 32 ) );
+				icon.scale.set(PixelScene.align(0.49f));
+				break;
+			case ZERO:
+				icon.frame( icon.texture.uvRectBySize( 224, 96, 32, 32 ) );
 				icon.scale.set(PixelScene.align(0.49f));
 				break;
 
