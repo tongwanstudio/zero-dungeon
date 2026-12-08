@@ -70,7 +70,7 @@ public class AboutScene extends PixelScene {
 		CreditsBlock shpx = new CreditsBlock(true, Window.SHPX_COLOR,
 				"Shattered Pixel Dungeon",
 				Icons.SHPX.get(),
-				"原作 Developed by: _Evan Debenham_\nBased on Pixel Dungeon's open source\n本版本为_非官方第三方修改版_，与原作者无关。原作官网 ShatteredPixel.com。\n修改部分 ©2026 同万工作室，整体以 GPL-3.0 授权。",
+				"原作 Developed by: _Evan Debenham_\n基于 Shattered Pixel Dungeon 4.0.3\n本版本为_非官方第三方修改版_，与原作者无关。原作官网 ShatteredPixel.com。\n修改部分 ©2026 同万工作室，整体以 GPL-3.0 授权。",
 				"源代码",
 				BrandLinks.SOURCE_URL,
 				"同万工作室官网",
