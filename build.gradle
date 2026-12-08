@@ -12,11 +12,11 @@ allprojects {
 
     ext {
         appName = '零号像素地牢'
-        appPackageName = 'com.shatteredpixel.shatteredpixeldungeon'
+        appPackageName = 'com.tongwan.zerodungeon'
 
         //Full releases gets +2 on version code, needed for an F-Droid quirk
-        appVersionCode = 932
-        appVersionName = '4.0.3'
+        appVersionCode = 1
+        appVersionName = '0.1.0'
 
         appJavaCompatibility = JavaVersion.VERSION_11
 

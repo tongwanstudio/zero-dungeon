@@ -8,8 +8,7 @@ android {
     sourceSets.main.assets.srcDirs = [new File(project(':core').projectDir, "/src/main/assets")]
 
     androidResources {
-        localeFilters += ['en', 'zh-rCN', 'ko', 'ru', 'es', 'pt', 'fr', 'de', 'zh-rTW', 'ja', 'pl',
-                          'it', 'tr', 'vi', 'uk', 'id', 'cs', 'nl', 'sv', 'hu', 'fi', 'el', 'be', 'eo' ]
+        localeFilters += ['en', 'zh-rCN']
     }
 
     defaultConfig {
@@ -21,6 +20,11 @@ android {
 
         minSdkVersion appAndroidMinSDK
         targetSdkVersion appAndroidTargetSDK
+
+        //只出 arm64 包
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
     }
 
     buildTypes {
