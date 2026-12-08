@@ -886,7 +886,7 @@ public class WndSettings extends WndTabbed {
 			}
 
 			if (btnBackupRestore != null){
-				btnBackupRestore.setRect(0, pos + GAP, width, BTN_HEIGHT);
+				btnBackupRestore.setRect(0, pos, width, BTN_HEIGHT);
 				pos = btnBackupRestore.bottom();
 			}
 
