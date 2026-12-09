@@ -38,8 +38,16 @@ public class WndHowTo extends Window {
 	private static final int BTN_HEIGHT = 16;
 	private static final int MARGIN     = 2;
 
+	//是否需要强制确认（只有第一层的首次弹窗需要，标题页的手动查看不算）
+	private final boolean mustConfirm;
+
 	public WndHowTo(){
+		this(false);
+	}
+
+	public WndHowTo( boolean mustConfirm ){
 		super();
+		this.mustConfirm = mustConfirm;
 
 		int width = PixelScene.landscape() ? 130 : 116;
 
@@ -83,10 +91,12 @@ public class WndHowTo extends Window {
 	}
 
 	/**
-	 * 只允许通过「知道了」关闭，点窗口外和返回键都不关，避免误触。
+	 * 强制确认时，只能点「知道了」关闭；否则维持窗口默认行为（点外部 / 返回键可关）。
 	 */
 	@Override
 	public void onBackPressed() {
-		// 不响应，必须点「知道了」
+		if (!mustConfirm){
+			super.onBackPressed();
+		}
 	}
 }

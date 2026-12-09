@@ -742,7 +742,7 @@ public class GameScene extends PixelScene {
 		//新手说明：第一层首次进入弹一次，之后不再打扰
 		if (Dungeon.depth == 1 && SPDSettings.intro() && !SPDSettings.tutorialSeen()){
 			SPDSettings.tutorialSeen(true);
-			GameScene.show(new WndHowTo());
+			GameScene.show(new WndHowTo(true));
 		}
 
 		if (!SPDSettings.intro() &&
