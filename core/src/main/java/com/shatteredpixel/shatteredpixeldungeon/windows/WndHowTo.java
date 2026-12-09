@@ -80,7 +80,13 @@ public class WndHowTo extends Window {
 		};
 		btnOkay.setRect(0, text.bottom() + 2*MARGIN, width, BTN_HEIGHT);
 		add(btnOkay);
+	}
 
-		
+	/**
+	 * 只允许通过「知道了」关闭，点窗口外和返回键都不关，避免误触。
+	 */
+	@Override
+	public void onBackPressed() {
+		// 不响应，必须点「知道了」
 	}
 }

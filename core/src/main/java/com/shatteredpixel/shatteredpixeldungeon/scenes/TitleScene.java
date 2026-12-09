@@ -177,7 +177,8 @@ public class TitleScene extends PixelScene {
 		btnHowTo = new StyledButton(GREY_TR, Messages.get(this, "howto")){
 			@Override
 			protected void onClick() {
-				addToFront( new WndHowTo() );
+				//注意要挂到场景上，直接 add 会挂成按钮的子节点，被后画的按钮盖住
+				TitleScene.this.addToFront( new WndHowTo() );
 			}
 		};
 		btnHowTo.icon(Icons.get(Icons.INFO));
