@@ -221,6 +221,7 @@ public class SPDSettings extends GameSettings {
 	public static final String KEY_CUSTOM_SEED	= "custom_seed";
 	public static final String KEY_LAST_DAILY	= "last_daily";
 	public static final String KEY_INTRO		= "intro";
+	public static final String KEY_TUTORIAL_SEEN	= "tutorial_seen";
 
 	public static final String KEY_SUPPORT_NAGGED= "support_nagged";
 	public static final String KEY_VICTORY_NAGGED= "victory_nagged";
@@ -232,6 +233,14 @@ public class SPDSettings extends GameSettings {
 	
 	public static boolean intro() {
 		return getBoolean( KEY_INTRO, true );
+	}
+
+	public static void tutorialSeen( boolean value ){
+		put( KEY_TUTORIAL_SEEN, value );
+	}
+
+	public static boolean tutorialSeen(){
+		return getBoolean( KEY_TUTORIAL_SEEN, false );
 	}
 	
 	public static void lastClass( int value ) {

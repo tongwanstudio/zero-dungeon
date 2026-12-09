@@ -115,6 +115,7 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndGame;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndHowTo;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoCell;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoMob;
@@ -731,19 +732,17 @@ public class GameScene extends PixelScene {
 
 			if (Document.ADVENTURERS_GUIDE.isPageFound(Document.GUIDE_INTRO)){
 				GameScene.flashForDocument(Document.ADVENTURERS_GUIDE, Document.GUIDE_INTRO);
-			} else if (ControllerHandler.isControllerConnected()) {
-				GameLog.wipe();
-				GLog.p(Messages.get(GameScene.class, "tutorial_move_controller"));
-			} else if (SPDSettings.interfaceSize() == 0) {
-				GameLog.wipe();
-				GLog.p(Messages.get(GameScene.class, "tutorial_move_mobile"));
-			} else {
-				GameLog.wipe();
-				GLog.p(Messages.get(GameScene.class, "tutorial_move_desktop"));
 			}
+			//移动提示已由第一层的「怎么玩」弹窗替代
 			toolbar.visible = toolbar.active = false;
 			status.visible = status.active = false;
 			if (inventory != null) inventory.visible = inventory.active = false;
+		}
+
+		//新手说明：第一层首次进入弹一次，之后不再打扰
+		if (Dungeon.depth == 1 && SPDSettings.intro() && !SPDSettings.tutorialSeen()){
+			SPDSettings.tutorialSeen(true);
+			GameScene.show(new WndHowTo());
 		}
 
 		if (!SPDSettings.intro() &&
