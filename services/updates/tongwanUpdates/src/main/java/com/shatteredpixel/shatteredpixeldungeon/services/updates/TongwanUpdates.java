@@ -177,7 +177,23 @@ public class TongwanUpdates extends UpdateService {
 	 * @throws Exception 正文不是合法 JSON 时抛出
 	 */
 	static AvailableUpdateData parse(String body, int localVersionCode) throws Exception {
+		if (body == null) {
+			throw new IllegalArgumentException("empty response body");
+		}
+
+		// 服务端有可能在正文前带 UTF-8 BOM，不剥掉整段 JSON 都会解析失败
+		body = body.trim();
+		if (body.startsWith("\uFEFF")) {
+			body = body.substring(1).trim();
+		}
+
 		JsonValue json = new JsonReader().parse(body);
+
+		// CDN 或防火墙拦截时会返回 HTML，libGDX 会把它当字符串解析成功，
+		// 结果 versionCode 取默认 0 被当成"暂无更新"，故障就彻底静默了
+		if (!json.isObject()) {
+			throw new IllegalArgumentException("response is not a json object");
+		}
 
 		int remoteCode = json.getInt("versionCode", 0);
 
