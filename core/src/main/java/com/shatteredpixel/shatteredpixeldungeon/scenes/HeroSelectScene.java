@@ -41,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.OptionSlider;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndChallenges;
@@ -78,6 +79,7 @@ import java.util.TimeZone;
 public class HeroSelectScene extends PixelScene {
 
 	private Image background;
+	private TitleBackground titleBG;
 	private Image fadeLeft, fadeRight;
 	private IconButton btnFade; //only on landscape
 
@@ -111,6 +113,10 @@ public class HeroSelectScene extends PixelScene {
 		float w = (Camera.main.width - insets.left - insets.right);
 		float h = (Camera.main.height - insets.top - insets.bottom);
 
+		//与标题界面相同的滚动背景，用于未选择职业时填补空屏
+		titleBG = new TitleBackground((int)Camera.main.width, (int)Camera.main.height);
+		add(titleBG);
+
 		background = new Image(TextureCache.createSolid(0xFF2d2f31), 0, 0, 800, 450){
 			@Override
 			public void update() {
@@ -130,6 +136,8 @@ public class HeroSelectScene extends PixelScene {
 		background.y = (Camera.main.height - background.height())/2f;
 		PixelScene.align(background);
 		add(background);
+		//未选择职业时先隐藏立绘层，露出底下的滚动背景
+		background.visible = false;
 
 		fadeLeft = new Image(TextureCache.createGradient(0xFF000000, 0xFF000000, 0x00000000));
 		fadeLeft.x = background.x-2;
@@ -425,6 +433,8 @@ public class HeroSelectScene extends PixelScene {
 		}
 		background.visible = true;
 		background.hardlight(1.5f,1.5f,1.5f);
+		//已有立绘，隐藏底下的滚动背景
+		if (titleBG != null) titleBG.visible = false;
 
 		float leftPortion = Math.max(100, (Camera.main.width - insets.left - insets.right)/3f);
 
@@ -477,6 +487,8 @@ public class HeroSelectScene extends PixelScene {
 		}
 
 		updateOptionsColor();
+		//立绘已切换，刷新边缘渐变与透明度状态
+		updateFade();
 	}
 
 	private float uiAlpha;
@@ -543,8 +555,8 @@ public class HeroSelectScene extends PixelScene {
 		fadeLeft.x = background.x-5;
 		fadeRight.x = background.x + background.width() + 5;
 
-		fadeLeft.visible = background.x > 0 || (alpha > 0 && landscape());
-		fadeRight.visible = background.x + background.width() < Camera.main.width;
+		fadeLeft.visible = background.visible && (background.x > 0 || (alpha > 0 && landscape()));
+		fadeRight.visible = background.visible && background.x + background.width() < Camera.main.width;
 	}
 
 	private void resetFade(){
