@@ -413,15 +413,24 @@ public class TitleScene extends PixelScene {
 			if (SPDSettings.updates()) Updates.checkForUpdate();
 		}
 
+		// 当前这颗按钮是不是"更新"态。
+		// 上游原来是一旦变过就永久不回退，于是用户在设置里关掉自动检查、
+		// updateData 被清空后，按钮还写着「更新」，点下去却只是进更新记录页。
+		// 这里改成每次都与实际状态对齐，双向同步。
 		boolean updateShown = false;
 
 		@Override
 		public void update() {
 			super.update();
 
-			if (!updateShown && Updates.updateAvailable()){
-				updateShown = true;
-				text(Messages.get(TitleScene.class, "update"));
+			boolean available = Updates.updateAvailable();
+			if (available != updateShown){
+				updateShown = available;
+				text(Messages.get(TitleScene.class, available ? "update" : "changes"));
+				if (!available){
+					// 回退时要连颜色一起还原，否则文字还在闪
+					text.resetColor();
+				}
 			}
 
 			if (updateShown){
