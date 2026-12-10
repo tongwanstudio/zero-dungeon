@@ -802,7 +802,11 @@ public class WndSettings extends WndTabbed {
 			sep1 = new ColorBlock(1, 1, 0xFF000000);
 			add(sep1);
 
-			//官方新闻拉取已关闭，开关不再有意义
+			//注意：正式包（android release / desktop）接的是 services/news/pandoNews，
+			//那边的 NewsImpl.supportsNews() 恒为 true，所以"自动检查新闻"和"仅在WIFI环境下检查"
+			//两个开关在正式包里一直存在。
+			//services/news/debugNews 里的同名类返回 false，只在 debug 包里生效，
+			//排查正式包行为时不要拿它当依据。
 			if (News.supportsNews()) {
 				chkNews = new CheckBox(Messages.get(this, "news")){
 					@Override

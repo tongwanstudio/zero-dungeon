@@ -28,6 +28,9 @@ public class NewsImpl {
 	}
 
 	public static boolean supportsNews(){
+		//正式包（android release / desktop）用的就是这个实现，恒为 true。
+		//数据设置页的"自动检查新闻"和"仅在WIFI环境下检查"两个开关挂在它下面，
+		//所以正式包里这两个开关始终显示；debug 包接的是 debugNews，那边返回 false。
 		return true;
 	}
 

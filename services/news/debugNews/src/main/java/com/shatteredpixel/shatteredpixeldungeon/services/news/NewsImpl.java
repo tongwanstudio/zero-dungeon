@@ -30,7 +30,10 @@ public class NewsImpl {
 	}
 
 	public static boolean supportsNews(){
-		//本分支关闭官方新闻拉取，改为外链
+		//本分支关闭官方新闻拉取，改为外链。
+		//注意：这是 debug 包专用的实现，android release 和 desktop 接的是
+		//services/news/pandoNews，那边 supportsNews() 恒为 true，
+		//所以判断正式包行为时不要看这个返回值。
 		return false;
 	}
 
