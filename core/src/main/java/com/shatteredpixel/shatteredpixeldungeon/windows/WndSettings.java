@@ -787,6 +787,7 @@ public class WndSettings extends WndTabbed {
 		RenderedTextBlock title;
 		ColorBlock sep1;
 		CheckBox chkNews;
+		CheckBox chkWifi;
 		CheckBox chkUpdates;
 		CheckBox chkBetas;
 		RedButton btnBackupRestore;
@@ -812,6 +813,17 @@ public class WndSettings extends WndTabbed {
 				};
 				chkNews.checked(SPDSettings.news());
 				add(chkNews);
+
+				chkWifi = new CheckBox(Messages.get(this, "wifi")){
+					@Override
+					protected void onClick() {
+						super.onClick();
+						SPDSettings.WiFi(checked());
+						News.clearArticles();
+					}
+				};
+				chkWifi.checked(SPDSettings.WiFi());
+				add(chkWifi);
 			}
 
 			if (Updates.supportsUpdates() && Updates.supportsUpdatePrompts()) {
@@ -878,6 +890,11 @@ public class WndSettings extends WndTabbed {
 					chkUpdates.setRect(0, pos + GAP, width, BTN_HEIGHT);
 					pos = chkUpdates.bottom();
 				}
+			}
+
+			if (chkWifi != null){
+				chkWifi.setRect(0, pos + GAP, width, BTN_HEIGHT);
+				pos = chkWifi.bottom();
 			}
 
 			if (chkBetas != null){

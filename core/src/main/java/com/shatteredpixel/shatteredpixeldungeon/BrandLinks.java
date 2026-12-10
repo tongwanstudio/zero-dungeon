@@ -37,6 +37,8 @@ public class BrandLinks {
 	//源代码下载入口统一由下载页提供，指向页面「关于」区
 	public static final String SOURCE_URL = "https://www.1155wan.com/linghao-xiangsu-dilao#about";
 	public static final String STUDIO_URL = "https://www.1155wan.com/";
+	//游戏内公告列表底部的「查阅更多」，指向本站零号像素地牢分类归档
+	public static final String NEWS_URL = "https://www.1155wan.com/topics/linghao-xiangsu-dilao/";
 	//GPL-3.0 许可证全文已随应用打包（assets/LICENSE.txt），此标记只用于触发本地阅读窗，不是网址
 	public static final String LICENSE_URL = "local:license";
 

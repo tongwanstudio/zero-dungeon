@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
+import com.shatteredpixel.shatteredpixeldungeon.BrandLinks;
+
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
@@ -89,7 +91,7 @@ public class NewsScene extends PixelScene {
 		float top = 18 + insets.top;
 
 		displayingNoArticles = !News.articlesAvailable();
-		if (displayingNoArticles || Messages.lang() != Languages.ENGLISH) {
+		if (displayingNoArticles) {
 
 			Component newsInfo = new NewsInfo();
 			newsInfo.setRect(left, top, fullWidth, 0);
@@ -105,13 +107,17 @@ public class NewsScene extends PixelScene {
 			float articleSpace = h - top - 2 + insets.top;
 			int rows = articles.size();
 			if (PixelScene.landscape()){
-				rows /= 2;
+				//横屏两列并排，行数要向上取整，否则奇数条时少算一行，底部按钮会被挤出屏幕
+				rows = (rows + 1) / 2;
 			}
 			rows++;
 
 			while ((articleSpace) / (BTN_HEIGHT+0.5f) < rows) {
+				if (articles.isEmpty()){
+					break;
+				}
 				articles.remove(articles.size() - 1);
-				if (PixelScene.landscape()) {
+				if (PixelScene.landscape() && !articles.isEmpty()) {
 					articles.remove(articles.size() - 1);
 				}
 				rows--;
@@ -140,6 +146,10 @@ public class NewsScene extends PixelScene {
 					rightCol = !rightCol;
 				}
 			}
+			//横屏末行只有左列时，这一行的高度没有被算进 top，补上，保证底部按钮留在屏幕内
+			if (PixelScene.landscape() && articles.size() % 2 == 1){
+				top += BTN_HEIGHT;
+			}
 			top += gap;
 		} else {
 			top += 20;
@@ -149,7 +159,7 @@ public class NewsScene extends PixelScene {
 			@Override
 			protected void onClick() {
 				super.onClick();
-				ShatteredPixelDungeon.platform.openURI("https://ShatteredPixel.com");
+				BrandLinks.open(BrandLinks.NEWS_URL);
 			}
 		};
 		btnSite.icon(Icons.get(Icons.NEWS));
@@ -185,10 +195,6 @@ public class NewsScene extends PixelScene {
 			
 			String message = "";
 
-			if (Messages.lang() != Languages.ENGLISH){
-				message += Messages.get(this, "english_warn");
-			}
-			
 			if (!News.articlesAvailable()){
 				if (SPDSettings.news()) {
 					if (SPDSettings.WiFi() && !Game.platform.connectedToUnmeteredNetwork()) {
@@ -206,6 +212,18 @@ public class NewsScene extends PixelScene {
 						add(button);
 					} else {
 						message += "\n\n" + Messages.get(this, "no_internet");
+
+						button = new RedButton(Messages.get(this, "retry")) {
+							@Override
+							protected void onClick() {
+								super.onClick();
+								//清掉上一次的检查时间，确保这次真的重新请求
+								News.clearArticles();
+								News.checkForNews();
+								ShatteredPixelDungeon.seamlessResetScene();
+							}
+						};
+						add(button);
 					}
 				} else {
 					message += "\n\n" + Messages.get(this, "news_disabled");
@@ -283,10 +301,6 @@ public class NewsScene extends PixelScene {
 		protected void layout() {
 			super.layout();
 
-			icon.x = x + bg.marginLeft() + (16-icon.width())/2f;
-			PixelScene.align(icon);
-			text.setPos(x + bg.marginLeft() + 18, text.top());
-
 			if (date != null) {
 				date.x = x + width - bg.marginRight() - date.width() + 1;
 				date.y = y + height - bg.marginBottom() - date.height() + 2.5f;
@@ -298,8 +312,9 @@ public class NewsScene extends PixelScene {
 		protected void onClick() {
 			super.onClick();
 			textColor(Window.WHITE);
-			if (article.date.getTime() > SPDSettings.newsLastRead()){
-				SPDSettings.newsLastRead(article.date.getTime());
+			long readTo = article.date.getTime();
+			if (readTo > SPDSettings.newsLastRead()){
+				SPDSettings.newsLastRead(readTo);
 			}
 			ShatteredPixelDungeon.scene().addToFront(new WndArticle(article));
 		}
@@ -310,16 +325,19 @@ public class NewsScene extends PixelScene {
 		public WndArticle(NewsArticle article ) {
 			super(News.parseArticleIcon(article), article.title, article.summary);
 
-			RedButton link = new RedButton(Messages.get(NewsScene.class, "read_more")){
-				@Override
-				protected void onClick() {
-					super.onClick();
-					ShatteredPixelDungeon.platform.openURI(article.URL);
-				}
-			};
-			link.setRect(0, height + 2, width, BTN_HEIGHT);
-			add(link);
-			resize(width, (int) link.bottom());
+			//feed 里没给链接时不放按钮，避免打开空地址
+			if (article.URL != null && !article.URL.isEmpty()) {
+				RedButton link = new RedButton(Messages.get(NewsScene.class, "read_more")){
+					@Override
+					protected void onClick() {
+						super.onClick();
+						ShatteredPixelDungeon.platform.openURI(article.URL);
+					}
+				};
+				link.setRect(0, height + 2, width, BTN_HEIGHT);
+				add(link);
+				resize(width, (int) link.bottom());
+			}
 		}
 
 

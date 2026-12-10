@@ -360,7 +360,8 @@ public class SPDSettings extends GameSettings {
 	}
 
 	public static boolean WiFi(){
-		return getBoolean(KEY_WIFI, true);
+		//本改版默认不限制网络类型，避免流量用户看不到新闻
+		return getBoolean(KEY_WIFI, false);
 	}
 
 	public static void newsLastRead(long lastRead){

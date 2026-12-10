@@ -45,25 +45,36 @@ public class News {
 	private static Date lastCheck = null;
 	private static final long CHECK_DELAY = 1000*60*60; //1 hour
 
+	//正在进行的请求，避免弱网下反复进出标题页时叠加多个并发请求
+	private static long checkStarted = 0;
+	//超过这个时间还没回调，就认为那次请求已经失效，允许重新发起
+	private static final long CHECK_STALE = 1000*30;
+
 	public static void checkForNews(){
 		if (!supportsNews()) return;
+		if (checkStarted != 0 && (new Date().getTime() - checkStarted) < CHECK_STALE) return;
 		if (lastCheck != null && (new Date().getTime() - lastCheck.getTime()) < CHECK_DELAY) return;
 
 		boolean useHTTPS = true;
 		if (Gdx.app.getType() == Application.ApplicationType.Android && Gdx.app.getVersion() < 20){
 			useHTTPS = false; //android versions below 5.0 don't support TLSv1.2 by default
 		}
+		checkStarted = new Date().getTime();
 		service.checkForArticles(!SPDSettings.WiFi(), useHTTPS, new NewsService.NewsResultCallback() {
 			@Override
 			public void onArticlesFound(ArrayList<NewsArticle> articles) {
+				checkStarted = 0;
 				lastCheck = new Date();
 				News.articles = articles;
 			}
 
 			@Override
 			public void onConnectionFailed() {
+				checkStarted = 0;
+				//清掉检查时间，下次进标题页会立刻重试
 				lastCheck = null;
-				News.articles = null;
+				//已加载的文章保留，避免一次超时或服务器抖动就把列表整个清空
+				//本改版改动：上游此处为 News.articles = null;
 			}
 		});
 
@@ -92,22 +103,28 @@ public class News {
 	public static synchronized void clearArticles(){
 		articles = null;
 		lastCheck = null;
+		//主动清空（关新闻、切WIFI、点重试）时一并放开请求锁，让下一次调用立刻生效
+		checkStarted = 0;
 	}
 
 	public static Image parseArticleIcon(NewsArticle article){
+		return parseIcon(article == null ? null : article.icon);
+	}
+
+	public static Image parseIcon(String spec){
 
 		try {
 
 			//recognized formats are:
 			//"ICON: <name of enum constant in Icons.java>"
-			if (article.icon.startsWith("ICON: ")){
-				return Icons.get(Icons.valueOf(article.icon.replace("ICON: ", "")));
+			if (spec.startsWith("ICON: ")){
+				return Icons.get(Icons.valueOf(spec.replace("ICON: ", "")));
 			//"ITEM: <integer constant corresponding to values in ItemSpriteSheet.java>"
-			} else if (article.icon.startsWith("ITEM: ")){
-				return new ItemSprite(Integer.parseInt(article.icon.replace("ITEM: ", "")));
+			} else if (spec.startsWith("ITEM: ")){
+				return new ItemSprite(Integer.parseInt(spec.replace("ITEM: ", "")));
 			//"<asset filename>, <tx left>, <tx top>, <width>, <height>"
 			} else {
-				String[] split = article.icon.split(", ");
+				String[] split = spec.split(", ");
 				return new Image( split[0],
 						Integer.parseInt(split[1]),
 						Integer.parseInt(split[2]),
@@ -117,7 +134,7 @@ public class News {
 
 		//if we run into any formatting errors (or icon is null), default to the news icon
 		} catch (Exception e){
-			if (article.icon != null) ShatteredPixelDungeon.reportException(e);
+			if (spec != null) ShatteredPixelDungeon.reportException(e);
 			return Icons.get(Icons.NEWS);
 		}
 	}

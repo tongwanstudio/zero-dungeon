@@ -366,7 +366,10 @@ public class TitleScene extends PixelScene {
 
 		public NewsButton(Chrome.Type type, String label ){
 			super(type, label);
-			//官方新闻拉取已关闭，按钮改为打开社区链接
+			//进入标题页时拉一次游戏公告（News 内部有 1 小时节流）
+			if (SPDSettings.news()) {
+				News.checkForNews();
+			}
 		}
 
 		int unreadCount = -1;
@@ -379,6 +382,7 @@ public class TitleScene extends PixelScene {
 				long lastRead = SPDSettings.newsLastRead();
 				if (lastRead == 0){
 					if (News.articles().get(0) != null) {
+						//首次运行把最新一条视为已读
 						SPDSettings.newsLastRead(News.articles().get(0).date.getTime());
 					}
 				} else {
@@ -398,7 +402,7 @@ public class TitleScene extends PixelScene {
 		@Override
 		protected void onClick() {
 			super.onClick();
-			BrandLinks.open( BrandLinks.COMMUNITY_URL );
+			ShatteredPixelDungeon.switchNoFade( NewsScene.class );
 		}
 	}
 
