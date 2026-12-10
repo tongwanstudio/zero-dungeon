@@ -82,6 +82,16 @@ public class TongwanUpdates extends UpdateService {
 
 			@Override
 			public void handleHttpResponse(final Net.HttpResponse response) {
+				// 读响应流可能阻塞，就在当前网络线程读完，
+				// 主线程只负责解析字符串，不碰 IO
+				String read = null;
+				try {
+					read = response.getResultAsString();
+				} catch (Exception ignored) {
+					// 读不出来就按空正文处理，下面会走失败分支
+				}
+				final String body = read;
+
 				// libGDX 的 net 回调在工作线程，回调里的游戏状态一律回主线程再改
 				onMainThread(new Runnable() {
 					@Override
@@ -95,7 +105,6 @@ public class TongwanUpdates extends UpdateService {
 							if (status < 200 || status >= 300) {
 								failed = true;
 							} else {
-								String body = response.getResultAsString();
 								if (body == null || body.trim().isEmpty()) {
 									failed = true;
 								} else {
