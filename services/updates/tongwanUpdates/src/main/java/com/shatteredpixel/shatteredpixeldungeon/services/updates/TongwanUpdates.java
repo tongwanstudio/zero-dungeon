@@ -49,6 +49,10 @@ public class TongwanUpdates extends UpdateService {
 
 	private static final int TIMEOUT_MS = 8000;
 
+	// 正常响应只有一两百个字符。超出这个长度说明对端回了整页 HTML、
+	// 错误页或别的东西，直接当失败处理，别让解析器去吃几 MB 垃圾
+	private static final int MAX_BODY_CHARS = 64 * 1024;
+
 	// 便于在服务端日志里区分来源，也避免某些 WAF 拦截空 UA
 	private static final String USER_AGENT = "TongwanUpdates/1.0";
 
@@ -105,7 +109,8 @@ public class TongwanUpdates extends UpdateService {
 							if (status < 200 || status >= 300) {
 								failed = true;
 							} else {
-								if (body == null || body.trim().isEmpty()) {
+								if (body == null || body.trim().isEmpty()
+										|| body.length() > MAX_BODY_CHARS) {
 									failed = true;
 								} else {
 									update = parse(body, Game.versionCode);
