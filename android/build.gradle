@@ -75,7 +75,7 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 
             dependencies {
-                releaseImplementation project(':services:updates:githubUpdates')
+                releaseImplementation project(':services:updates:tongwanUpdates')
                 releaseImplementation project(':services:news:pandoNews')
             }
         }

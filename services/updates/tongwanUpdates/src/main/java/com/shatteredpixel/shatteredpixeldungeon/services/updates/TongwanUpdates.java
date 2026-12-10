@@ -1,0 +1,188 @@
+/*
+ * Pixel Dungeon
+ * Copyright (C) 2012-2015 Oleg Dolya
+ *
+ * Shattered Pixel Dungeon
+ * Copyright (C) 2014-2026 Evan Debenham
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <http://www.gnu.org/licenses/>
+ */
+
+package com.shatteredpixel.shatteredpixeldungeon.services.updates;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Net;
+import com.badlogic.gdx.utils.JsonReader;
+import com.badlogic.gdx.utils.JsonValue;
+import com.watabou.noosa.Game;
+
+import javax.net.ssl.SSLProtocolException;
+
+/**
+ * 同万更新接口的客户端实现。
+ *
+ * 服务端是 WordPress 插件「同万App更新接口」，每个应用一条独立地址，
+ * 返回 {"versionCode":int,"versionName":str,"desc":str,"url":str}。
+ * 只比对 versionCode，点击更新打开下载页，不下载安装包本体。
+ */
+public class TongwanUpdates extends UpdateService {
+
+	// 零号像素地牢的更新地址，由后台插件生成，一个应用一条
+	public static final String UPDATE_URL = "https://www.1155wan.com/linghao-xiangsu-dilao-update/";
+
+	private static final int TIMEOUT_MS = 8000;
+
+	// 服务端没填版本名时用这个，避免弹窗标题为空
+	private static final String FALLBACK_NAME = "新版本";
+
+	@Override
+	public boolean supportsUpdatePrompts() {
+		return true;
+	}
+
+	@Override
+	public boolean supportsBetaChannel() {
+		// 没有 beta 通道，设置页不显示该开关
+		return false;
+	}
+
+	@Override
+	public void checkForUpdate(boolean useMetered, boolean includeBetas, UpdateResultCallback callback) {
+
+		// 与上游一致：非 WiFi 且用户不允许走流量时不联网
+		if (!useMetered && !Game.platform.connectedToUnmeteredNetwork()) {
+			callback.onConnectionFailed();
+			return;
+		}
+
+		Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.GET);
+		request.setUrl(UPDATE_URL);
+		request.setTimeOut(TIMEOUT_MS);
+		request.setHeader("Accept", "application/json");
+
+		Gdx.net.sendHttpRequest(request, new Net.HttpResponseListener() {
+
+			@Override
+			public void handleHttpResponse(Net.HttpResponse response) {
+				try {
+					int status = response.getStatus().getStatusCode();
+					if (status < 200 || status >= 300) {
+						callback.onConnectionFailed();
+						return;
+					}
+
+					String body = response.getResultAsString();
+					if (body == null || body.trim().isEmpty()) {
+						callback.onConnectionFailed();
+						return;
+					}
+
+					AvailableUpdateData update = parse(body, Game.versionCode);
+					if (update == null) {
+						callback.onNoUpdateFound();
+					} else {
+						callback.onUpdateAvailable(update);
+					}
+
+				} catch (Exception e) {
+					// 解析失败多半是 CDN 或防火墙返回了 HTML
+					Game.reportException(e);
+					callback.onConnectionFailed();
+				}
+			}
+
+			@Override
+			public void failed(Throwable t) {
+				// 老系统 TLS 协商失败的常见情形，静默当作没有更新，避免反复弹错
+				if (t instanceof SSLProtocolException) {
+					callback.onNoUpdateFound();
+				} else {
+					Game.reportException(t);
+					callback.onConnectionFailed();
+				}
+			}
+
+			@Override
+			public void cancelled() {
+				callback.onConnectionFailed();
+			}
+		});
+	}
+
+	@Override
+	public void initializeUpdate(AvailableUpdateData update) {
+		// 打开下载页，由用户在浏览器里下载，不在应用内直接装包
+		Game.platform.openURI(update.URL);
+	}
+
+	/**
+	 * 把接口返回的 JSON 解析成更新数据。
+	 *
+	 * @param body           响应正文
+	 * @param localVersionCode 本地版本码，用于判断是否真的更新
+	 * @return 有可用更新时返回数据，否则返回 null（无更新）
+	 * @throws Exception 正文不是合法 JSON 时抛出
+	 */
+	static AvailableUpdateData parse(String body, int localVersionCode) throws Exception {
+		JsonValue json = new JsonReader().parse(body);
+
+		int remoteCode = json.getInt("versionCode", 0);
+
+		// 0 表示服务端把该应用标为暂无更新，不能当成"有更新"
+		if (remoteCode <= 0) {
+			return null;
+		}
+
+		// 只有严格大于本地版本才提示，用 != 会在版本回退时误报
+		if (remoteCode <= localVersionCode) {
+			return null;
+		}
+
+		// 没有下载页就等于没有可用更新，别弹出点了没反应的窗
+		String url = json.getString("url", "");
+		if (url == null || url.trim().isEmpty()) {
+			return null;
+		}
+
+		String name = json.getString("versionName", "");
+		if (name == null || name.trim().isEmpty()) {
+			name = FALLBACK_NAME;
+		}
+
+		String desc = json.getString("desc", "");
+
+		AvailableUpdateData update = new AvailableUpdateData();
+		update.versionCode = remoteCode;
+		update.versionName = name.trim();
+		update.desc = (desc == null) ? "" : desc;
+		update.URL = url.trim();
+
+		return update;
+	}
+
+	@Override
+	public boolean supportsReviews() {
+		return false;
+	}
+
+	@Override
+	public void initializeReview(ReviewResultCallback callback) {
+		callback.onComplete();
+	}
+
+	@Override
+	public void openReviewURI() {
+		// no review functionality
+	}
+}
