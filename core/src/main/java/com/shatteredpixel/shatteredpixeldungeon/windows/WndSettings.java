@@ -790,6 +790,7 @@ public class WndSettings extends WndTabbed {
 		CheckBox chkWifi;
 		CheckBox chkUpdates;
 		CheckBox chkBetas;
+		ColorBlock sep2;
 		RedButton btnBackupRestore;
 
 		@Override
@@ -855,6 +856,9 @@ public class WndSettings extends WndTabbed {
 			//only shown on Android (iOS has sync, Desktop can access files)
 			if (DeviceCompat.isAndroid()) {
 
+				sep2 = new ColorBlock(1, 1, 0xFF000000);
+				add(sep2);
+
 				btnBackupRestore = new RedButton( Messages.get(this, "backup") ){
 					@Override
 					protected void onClick() {
@@ -902,8 +906,14 @@ public class WndSettings extends WndTabbed {
 				pos = chkBetas.bottom();
 			}
 
+			if (sep2 != null){
+				sep2.size(width, 1);
+				sep2.y = pos + GAP;
+				pos = sep2.y + 1;
+			}
+
 			if (btnBackupRestore != null){
-				btnBackupRestore.setRect(0, pos, width, BTN_HEIGHT);
+				btnBackupRestore.setRect(0, pos + GAP, width, BTN_HEIGHT);
 				pos = btnBackupRestore.bottom();
 			}
 
