@@ -76,7 +76,7 @@ public class AboutScene extends PixelScene {
 				BrandLinks.STUDIO_URL,
 				"源代码",
 				BrandLinks.SOURCE_URL,
-				"下载最新版本",
+				"官网下载页",
 				BrandLinks.UPDATE_URL,
 				"社区",
 				BrandLinks.COMMUNITY_URL,
