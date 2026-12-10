@@ -130,7 +130,11 @@ public class TongwanUpdates extends UpdateService {
 							callback.onConnectionFailed();
 
 						} else {
-							Game.reportException(t);
+							// 异常对象可能为空，直接丢给 reportException 会在内部空指针，
+							// 回调走不到，界面就会一直卡在"检查更新中"
+							if (t != null) {
+								Game.reportException(t);
+							}
 							callback.onConnectionFailed();
 						}
 					}
