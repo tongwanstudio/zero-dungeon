@@ -27,6 +27,10 @@ import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.watabou.noosa.Game;
 
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
+
 import javax.net.ssl.SSLProtocolException;
 
 /**
@@ -43,8 +47,8 @@ public class TongwanUpdates extends UpdateService {
 
 	private static final int TIMEOUT_MS = 8000;
 
-	// 服务端没填版本名时用这个，避免弹窗标题为空
-	private static final String FALLBACK_NAME = "新版本";
+	// 便于在服务端日志里区分来源，也避免某些 WAF 拦截空 UA
+	private static final String USER_AGENT = "TongwanUpdates/1.0";
 
 	@Override
 	public boolean supportsUpdatePrompts() {
@@ -58,7 +62,7 @@ public class TongwanUpdates extends UpdateService {
 	}
 
 	@Override
-	public void checkForUpdate(boolean useMetered, boolean includeBetas, UpdateResultCallback callback) {
+	public void checkForUpdate(boolean useMetered, boolean includeBetas, final UpdateResultCallback callback) {
 
 		// 与上游一致：非 WiFi 且用户不允许走流量时不联网
 		if (!useMetered && !Game.platform.connectedToUnmeteredNetwork()) {
@@ -70,54 +74,91 @@ public class TongwanUpdates extends UpdateService {
 		request.setUrl(UPDATE_URL);
 		request.setTimeOut(TIMEOUT_MS);
 		request.setHeader("Accept", "application/json");
+		request.setHeader("User-Agent", USER_AGENT);
 
 		Gdx.net.sendHttpRequest(request, new Net.HttpResponseListener() {
 
 			@Override
-			public void handleHttpResponse(Net.HttpResponse response) {
-				try {
-					int status = response.getStatus().getStatusCode();
-					if (status < 200 || status >= 300) {
-						callback.onConnectionFailed();
-						return;
-					}
+			public void handleHttpResponse(final Net.HttpResponse response) {
+				// libGDX 的 net 回调在工作线程，回调里的游戏状态一律回主线程再改
+				onMainThread(new Runnable() {
+					@Override
+					public void run() {
+						try {
+							int status = response.getStatus().getStatusCode();
+							if (status < 200 || status >= 300) {
+								callback.onConnectionFailed();
+								return;
+							}
 
-					String body = response.getResultAsString();
-					if (body == null || body.trim().isEmpty()) {
-						callback.onConnectionFailed();
-						return;
-					}
+							String body = response.getResultAsString();
+							if (body == null || body.trim().isEmpty()) {
+								callback.onConnectionFailed();
+								return;
+							}
 
-					AvailableUpdateData update = parse(body, Game.versionCode);
-					if (update == null) {
-						callback.onNoUpdateFound();
-					} else {
-						callback.onUpdateAvailable(update);
-					}
+							AvailableUpdateData update = parse(body, Game.versionCode);
+							if (update == null) {
+								callback.onNoUpdateFound();
+							} else {
+								callback.onUpdateAvailable(update);
+							}
 
-				} catch (Exception e) {
-					// 解析失败多半是 CDN 或防火墙返回了 HTML
-					Game.reportException(e);
-					callback.onConnectionFailed();
-				}
+						} catch (Exception e) {
+							// 解析失败多半是 CDN 或防火墙返回了 HTML
+							Game.reportException(e);
+							callback.onConnectionFailed();
+						}
+					}
+				});
 			}
 
 			@Override
-			public void failed(Throwable t) {
-				// 老系统 TLS 协商失败的常见情形，静默当作没有更新，避免反复弹错
-				if (t instanceof SSLProtocolException) {
-					callback.onNoUpdateFound();
-				} else {
-					Game.reportException(t);
-					callback.onConnectionFailed();
-				}
+			public void failed(final Throwable t) {
+				onMainThread(new Runnable() {
+					@Override
+					public void run() {
+						// 老系统 TLS 协商失败的常见情形，静默当作没有更新，避免反复弹错
+						if (t instanceof SSLProtocolException) {
+							callback.onNoUpdateFound();
+
+						// 断网、超时、连不上都是常见网络状况，不该当成程序异常上报
+						} else if (t instanceof UnknownHostException
+								|| t instanceof SocketTimeoutException
+								|| t instanceof ConnectException) {
+							callback.onConnectionFailed();
+
+						} else {
+							Game.reportException(t);
+							callback.onConnectionFailed();
+						}
+					}
+				});
 			}
 
 			@Override
 			public void cancelled() {
-				callback.onConnectionFailed();
+				onMainThread(new Runnable() {
+					@Override
+					public void run() {
+						callback.onConnectionFailed();
+					}
+				});
 			}
 		});
+	}
+
+	/**
+	 * 把动作投递到游戏主线程执行。
+	 * 网络回调在 libGDX 的工作线程，直接改 Updates 里的状态会和渲染线程抢数据。
+	 */
+	private static void onMainThread(Runnable action) {
+		if (Gdx.app != null) {
+			Gdx.app.postRunnable(action);
+		} else {
+			// 没有应用实例时（测试或提前退出），就地执行
+			action.run();
+		}
 	}
 
 	@Override
@@ -129,7 +170,7 @@ public class TongwanUpdates extends UpdateService {
 	/**
 	 * 把接口返回的 JSON 解析成更新数据。
 	 *
-	 * @param body           响应正文
+	 * @param body             响应正文
 	 * @param localVersionCode 本地版本码，用于判断是否真的更新
 	 * @return 有可用更新时返回数据，否则返回 null（无更新）
 	 * @throws Exception 正文不是合法 JSON 时抛出
@@ -144,6 +185,11 @@ public class TongwanUpdates extends UpdateService {
 			return null;
 		}
 
+		// 本地版本码读不到时不做判断，否则任何正数都会被当成新版本
+		if (localVersionCode <= 0) {
+			return null;
+		}
+
 		// 只有严格大于本地版本才提示，用 != 会在版本回退时误报
 		if (remoteCode <= localVersionCode) {
 			return null;
@@ -155,20 +201,22 @@ public class TongwanUpdates extends UpdateService {
 			return null;
 		}
 
-		String name = json.getString("versionName", "");
-		if (name == null || name.trim().isEmpty()) {
-			name = FALLBACK_NAME;
-		}
-
-		String desc = json.getString("desc", "");
-
 		AvailableUpdateData update = new AvailableUpdateData();
 		update.versionCode = remoteCode;
-		update.versionName = name.trim();
-		update.desc = (desc == null) ? "" : desc;
+		// 空值保持 null，由界面回落到本地化文案，这里不塞任何硬编码字符串
+		update.versionName = emptyToNull(json.getString("versionName", ""));
+		update.desc = emptyToNull(json.getString("desc", ""));
 		update.URL = url.trim();
 
 		return update;
+	}
+
+	private static String emptyToNull(String s) {
+		if (s == null) {
+			return null;
+		}
+		s = s.trim();
+		return s.isEmpty() ? null : s;
 	}
 
 	@Override
