@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.services.updates;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Net;
+import com.badlogic.gdx.net.HttpStatus;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.watabou.noosa.Game;
@@ -88,7 +89,9 @@ public class TongwanUpdates extends UpdateService {
 						AvailableUpdateData update = null;
 						boolean failed = false;
 						try {
-							int status = response.getStatus().getStatusCode();
+							// 响应行缺失时 getStatus() 会给 null，直接取码会在主线程空指针
+							HttpStatus statusLine = response.getStatus();
+							int status = statusLine == null ? -1 : statusLine.getStatusCode();
 							if (status < 200 || status >= 300) {
 								failed = true;
 							} else {
