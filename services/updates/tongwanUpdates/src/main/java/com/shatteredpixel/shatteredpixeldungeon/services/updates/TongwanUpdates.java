@@ -26,7 +26,6 @@ import com.badlogic.gdx.Net;
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
 import com.watabou.noosa.Game;
-import com.watabou.utils.DeviceCompat;
 
 import java.net.ConnectException;
 import java.net.SocketTimeoutException;
@@ -43,20 +42,14 @@ import javax.net.ssl.SSLProtocolException;
  */
 public class TongwanUpdates extends UpdateService {
 
-	// 更新地址由后台插件生成，一个平台一条，互不干扰。
-	// 安卓与 PC 是两个不同的分发包，版本推进节奏不同，必须分开维护。
-	public static final String UPDATE_URL_ANDROID = "https://www.1155wan.com/linghao-xiangsu-dilao-update/";
-	public static final String UPDATE_URL_DESKTOP = "https://www.1155wan.com/linghao-xiangsu-dilao-pc-update/";
+	// 更新地址由后台插件生成，一个应用一条。
+	// 安卓与 PC 同源同版本、同批发布，共用这一条。
+	public static final String UPDATE_URL = "https://www.1155wan.com/linghao-xiangsu-dilao-update/";
 
 	private static final int TIMEOUT_MS = 8000;
 
 	// 便于在服务端日志里区分来源，也避免某些 WAF 拦截空 UA
 	private static final String USER_AGENT = "TongwanUpdates/1.0";
-
-	// 当前平台对应的更新地址：安卓走安卓那条，桌面走 PC 那条
-	public static String updateUrl() {
-		return DeviceCompat.isDesktop() ? UPDATE_URL_DESKTOP : UPDATE_URL_ANDROID;
-	}
 
 	@Override
 	public boolean supportsUpdatePrompts() {
@@ -79,7 +72,7 @@ public class TongwanUpdates extends UpdateService {
 		}
 
 		Net.HttpRequest request = new Net.HttpRequest(Net.HttpMethods.GET);
-		request.setUrl(updateUrl());
+		request.setUrl(UPDATE_URL);
 		request.setTimeOut(TIMEOUT_MS);
 		request.setHeader("Accept", "application/json");
 		request.setHeader("User-Agent", USER_AGENT);
