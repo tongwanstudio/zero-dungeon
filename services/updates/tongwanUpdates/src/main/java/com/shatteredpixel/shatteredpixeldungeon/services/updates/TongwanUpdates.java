@@ -85,30 +85,40 @@ public class TongwanUpdates extends UpdateService {
 				onMainThread(new Runnable() {
 					@Override
 					public void run() {
+						AvailableUpdateData update = null;
+						boolean failed = false;
 						try {
 							int status = response.getStatus().getStatusCode();
 							if (status < 200 || status >= 300) {
-								callback.onConnectionFailed();
-								return;
-							}
-
-							String body = response.getResultAsString();
-							if (body == null || body.trim().isEmpty()) {
-								callback.onConnectionFailed();
-								return;
-							}
-
-							AvailableUpdateData update = parse(body, Game.versionCode);
-							if (update == null) {
-								callback.onNoUpdateFound();
+								failed = true;
 							} else {
-								callback.onUpdateAvailable(update);
+								String body = response.getResultAsString();
+								if (body == null || body.trim().isEmpty()) {
+									failed = true;
+								} else {
+									update = parse(body, Game.versionCode);
+								}
 							}
 
 						} catch (Exception e) {
 							// 解析失败多半是 CDN 或防火墙返回了 HTML
-							Game.reportException(e);
+							try {
+								Game.reportException(e);
+							} catch (Exception ignored) {
+								// 上报本身再出错也不能挡住下面的回调
+							}
+							failed = true;
+							update = null;
+						}
+
+						// 回调必须放在 try 外面：界面自身抛异常时，
+						// 不能被上面的 catch 当成"连接失败"再回调一次。
+						if (failed) {
 							callback.onConnectionFailed();
+						} else if (update == null) {
+							callback.onNoUpdateFound();
+						} else {
+							callback.onUpdateAvailable(update);
 						}
 					}
 				});
@@ -133,7 +143,11 @@ public class TongwanUpdates extends UpdateService {
 							// 异常对象可能为空，直接丢给 reportException 会在内部空指针，
 							// 回调走不到，界面就会一直卡在"检查更新中"
 							if (t != null) {
-								Game.reportException(t);
+								try {
+									Game.reportException(t);
+								} catch (Exception ignored) {
+									// 上报本身再出错也不能挡住下面的回调
+								}
 							}
 							callback.onConnectionFailed();
 						}
