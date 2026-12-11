@@ -151,6 +151,10 @@ public class ChangesScene extends PixelScene {
 		
 		final ArrayList<ChangeInfo> changeInfos = new ArrayList<>();
 
+		//[代号零] 本作只展示自家更新记录，上游各版本日志入口已隐藏。
+		//日志源文件仍完整保留，以便后续合并上游时减少冲突；如需恢复，删掉下面这行并恢复底部按钮即可。
+		changesSelected = 0;
+
 		if (Messages.lang() != Languages.ENGLISH && changesSelected != 0){
 			ChangeInfo langWarn = new ChangeInfo("", true, Messages.get(this, "lang_warn"));
 			langWarn.hardlight(CharSprite.WARNING);
@@ -247,27 +251,7 @@ public class ChangesScene extends PixelScene {
 				panel.innerHeight() + 2);
 		list.scrollTo(0, 0);
 
-		float left = list.left()-4f;
-
-		if (changesSelected <= 4){
-
-			left = setupChangesSelectionButton(0, "0.X", left, list.bottom(), 22);
-			left = setupChangesSelectionButton(1, "v4.X", left, list.bottom(), 22);
-			left = setupChangesSelectionButton(2, "v3.X", left, list.bottom(), 22);
-			left = setupChangesSelectionButton(3, "v2.X", left, list.bottom(), 22);
-			left = setupChangesSelectionButton(4, "v1.X", left, list.bottom(), 22);
-			left = setupChangesSelectionButton(5, "Old->", left, list.bottom(), 30);
-
-		} else {
-
-			left = setupChangesSelectionButton(0, "<-0.X", left, list.bottom(), 30);
-			left = setupChangesSelectionButton(5, "v0.9", left, list.bottom(), 22);
-			left = setupChangesSelectionButton(6, "v0.8", left, list.bottom(), 22);
-			left = setupChangesSelectionButton(7, "v0.7", left, list.bottom(), 22);
-			left = setupChangesSelectionButton(8, "v0.6", left, list.bottom(), 22);
-			left = setupChangesSelectionButton(9, "v0.5-", left, list.bottom(), 26);
-
-		}
+		//[代号零] 底部版本切换按钮已移除：本作只保留自家日志，不再提供上游日志入口。
 
 		addToBack( BG );
 
