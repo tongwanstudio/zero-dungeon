@@ -91,6 +91,7 @@ public class HeroSelectScene extends PixelScene {
 	private StyledButton startBtn;
 	private IconButton infoButton;
 	private IconButton btnOptions;
+	private Image btnOptionsBG;
 	private GameOptions optionsPane;
 	private IconButton btnExit;
 
@@ -211,6 +212,11 @@ public class HeroSelectScene extends PixelScene {
 		optionsPane.layout();
 		add(optionsPane);
 
+		//齿轮按钮的深色底板，避免压在亮色立绘上看不见
+		btnOptionsBG = new Image(TextureCache.createSolid(0xB0000000));
+		btnOptionsBG.visible = false;
+		add(btnOptionsBG);
+
 		btnOptions = new IconButton(Icons.get(Icons.PREFS)){
 			@Override
 			protected void onClick() {
@@ -327,7 +333,7 @@ public class HeroSelectScene extends PixelScene {
 			align(btnFade);
 			add(btnFade);
 
-			btnOptions.setRect(startBtn.right(), startBtn.top(), 20, 21);
+			btnOptions.setRect(startBtn.right(), startBtn.top(), 22, 22);
 			optionsPane.setPos(btnOptions.right(), btnOptions.top() - optionsPane.height() - 2);
 			align(optionsPane);
 		} else {
@@ -359,7 +365,7 @@ public class HeroSelectScene extends PixelScene {
 
 			title.setPos(insets.left + (w - title.width()) / 2f, insets.top + (h - HeroBtn.HEIGHT - title.height() - 4));
 
-			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height-HeroBtn.HEIGHT-16, 20, 21);
+			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height-HeroBtn.HEIGHT-16, 22, 22);
 			optionsPane.setPos(heroBtns.get(0).left(), 0);
 		}
 
@@ -533,6 +539,14 @@ public class HeroSelectScene extends PixelScene {
 		optionsPane.alpha(alpha);
 		btnOptions.enable(alpha != 0);
 		btnOptions.icon().alpha(alpha);
+
+		//底板跟随齿轮按钮的位置、尺寸与透明度
+		btnOptionsBG.visible = btnOptions.visible && alpha != 0;
+		btnOptionsBG.alpha(alpha);
+		btnOptionsBG.x = btnOptions.left();
+		btnOptionsBG.y = btnOptions.top();
+		btnOptionsBG.scale.set(btnOptions.width(), btnOptions.height());
+		PixelScene.align(btnOptionsBG);
 		infoButton.enable(alpha != 0);
 		infoButton.icon().alpha(alpha);
 
