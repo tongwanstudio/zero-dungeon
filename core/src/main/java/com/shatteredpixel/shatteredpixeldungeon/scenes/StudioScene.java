@@ -40,8 +40,8 @@ import com.watabou.noosa.PointerArea;
 public class StudioScene extends PixelScene {
 
 	private static final float FADE_IN  = 0.26f;
-	private static final float HOLD     = 0.50f;
-	private static final float FADE_OUT = 0.26f;
+	private static final float HOLD     = 0.55f;
+	private static final float FADE_OUT = 0.55f;
 	private static final float SKIP_AFTER = 0.30f;
 
 	//标志占屏宽比例：竖屏留白更多，横屏收窄
@@ -93,17 +93,23 @@ public class StudioScene extends PixelScene {
 
 		float alpha;
 		if (elapsed < FADE_IN) {
-			alpha = elapsed / FADE_IN;
+			alpha = smooth(elapsed / FADE_IN);
 		} else if (elapsed < FADE_IN + HOLD) {
 			alpha = 1f;
 		} else if (elapsed < FADE_IN + HOLD + FADE_OUT) {
-			alpha = 1f - (elapsed - FADE_IN - HOLD) / FADE_OUT;
+			alpha = 1f - smooth((elapsed - FADE_IN - HOLD) / FADE_OUT);
 		} else {
 			alpha = 0f;
 			finish();
 		}
 
 		logo.alpha(Math.max(0f, Math.min(1f, alpha)));
+	}
+
+	//两端导数趋零的 S 曲线，进出都没有硬拐点
+	private static float smooth(float t) {
+		t = Math.max(0f, Math.min(1f, t));
+		return t * t * (3f - 2f * t);
 	}
 
 	private void finish() {
