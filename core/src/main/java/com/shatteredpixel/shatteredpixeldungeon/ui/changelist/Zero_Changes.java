@@ -43,6 +43,28 @@ public class Zero_Changes {
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
+		// ---------------------------------------------------------------- v0.3.3
+
+		changes = new ChangeInfo("v0.3.3", true, Messages.get(ChangesScene.class, "zd_033_date"));
+		changes.hardlight(Window.TITLE_COLOR);
+		changeInfos.add(changes);
+
+		changes = new ChangeInfo("", false, null);
+		changes.hardlight(Window.TITLE_COLOR);
+		changeInfos.add(changes);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.SHUFFLE),
+				Messages.get(ChangesScene.class, "zd_033_1_title"),
+				Messages.get(ChangesScene.class, "zd_033_1_body") ) );
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.PREFS),
+				Messages.get(ChangesScene.class, "zd_033_2_title"),
+				Messages.get(ChangesScene.class, "zd_033_2_body") ) );
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.ENTER),
+				Messages.get(ChangesScene.class, "zd_033_3_title"),
+				Messages.get(ChangesScene.class, "zd_033_3_body") ) );
+
 		// ---------------------------------------------------------------- v0.3.2
 
 		changes = new ChangeInfo("v0.3.2", true, Messages.get(ChangesScene.class, "zd_032_date"));
@@ -53,21 +75,13 @@ public class Zero_Changes {
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.SHUFFLE),
+		changes.addButton( new ChangeButton( Icons.get(Icons.REPEAT),
 				Messages.get(ChangesScene.class, "zd_032_1_title"),
 				Messages.get(ChangesScene.class, "zd_032_1_body") ) );
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.PREFS),
+		changes.addButton( new ChangeButton( Icons.get(Icons.INFO),
 				Messages.get(ChangesScene.class, "zd_032_2_title"),
 				Messages.get(ChangesScene.class, "zd_032_2_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.REPEAT),
-				Messages.get(ChangesScene.class, "zd_032_3_title"),
-				Messages.get(ChangesScene.class, "zd_032_3_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.INFO),
-				Messages.get(ChangesScene.class, "zd_032_4_title"),
-				Messages.get(ChangesScene.class, "zd_032_4_body") ) );
 
 		// ---------------------------------------------------------------- v0.3.1
 

@@ -29,7 +29,7 @@ package com.shatteredpixel.shatteredpixeldungeon;
  */
 public class BrandVersion {
 
-	public static final String VERSION = "0.3.2";
+	public static final String VERSION = "0.3.3";
 	public static final String BASE_VERSION = "4.0.3";
 
 	public static String display(){
