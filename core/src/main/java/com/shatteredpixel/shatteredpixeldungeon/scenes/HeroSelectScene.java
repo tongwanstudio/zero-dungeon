@@ -543,9 +543,9 @@ public class HeroSelectScene extends PixelScene {
 		//底板跟随齿轮按钮的位置、尺寸与透明度
 		btnOptionsBG.visible = btnOptions.visible && alpha != 0;
 		btnOptionsBG.alpha(alpha);
-		btnOptionsBG.x = btnOptions.left() + 1.5f;
-		btnOptionsBG.y = btnOptions.top() + 1.5f;
-		btnOptionsBG.scale.set(btnOptions.width() - 3, btnOptions.height() - 3);
+		btnOptionsBG.x = btnOptions.left() + 2.5f;
+		btnOptionsBG.y = btnOptions.top() + 2.5f;
+		btnOptionsBG.scale.set(btnOptions.width() - 5, btnOptions.height() - 5);
 		PixelScene.align(btnOptionsBG);
 		infoButton.enable(alpha != 0);
 		infoButton.icon().alpha(alpha);
