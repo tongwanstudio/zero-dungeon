@@ -65,13 +65,9 @@ public class Zero_Changes {
 				Messages.get(ChangesScene.class, "zd_032_3_title"),
 				Messages.get(ChangesScene.class, "zd_032_3_body") ) );
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.CHANGES),
+		changes.addButton( new ChangeButton( Icons.get(Icons.INFO),
 				Messages.get(ChangesScene.class, "zd_032_4_title"),
 				Messages.get(ChangesScene.class, "zd_032_4_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.INFO),
-				Messages.get(ChangesScene.class, "zd_032_5_title"),
-				Messages.get(ChangesScene.class, "zd_032_5_body") ) );
 
 		// ---------------------------------------------------------------- v0.3.1
 
@@ -98,27 +94,7 @@ public class Zero_Changes {
 		changeInfos.add(changes);
 
 		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS),
-				Messages.get(ChangesScene.class, "zd_030_1_title"),
-				Messages.get(ChangesScene.class, "zd_030_1_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.TALENT),
-				Messages.get(ChangesScene.class, "zd_030_2_title"),
-				Messages.get(ChangesScene.class, "zd_030_2_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.LANGS),
-				Messages.get(ChangesScene.class, "zd_030_3_title"),
-				Messages.get(ChangesScene.class, "zd_030_3_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.DATA),
-				Messages.get(ChangesScene.class, "zd_030_4_title"),
-				Messages.get(ChangesScene.class, "zd_030_4_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.GOLD),
-				Messages.get(ChangesScene.class, "zd_030_5_title"),
-				Messages.get(ChangesScene.class, "zd_030_5_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.INFO),
-				Messages.get(ChangesScene.class, "zd_030_6_title"),
-				Messages.get(ChangesScene.class, "zd_030_6_body") ) );
+				Messages.get(ChangesScene.class, "zd_030_launch_title"),
+				Messages.get(ChangesScene.class, "zd_030_launch_body") ) );
 	}
 }
