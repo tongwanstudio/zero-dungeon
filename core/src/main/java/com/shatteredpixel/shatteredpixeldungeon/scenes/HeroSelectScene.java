@@ -333,7 +333,7 @@ public class HeroSelectScene extends PixelScene {
 			align(btnFade);
 			add(btnFade);
 
-			btnOptions.setRect(startBtn.right(), startBtn.top(), 22, 22);
+			btnOptions.setRect(startBtn.right(), startBtn.top(), 20, 21);
 			optionsPane.setPos(btnOptions.right(), btnOptions.top() - optionsPane.height() - 2);
 			align(optionsPane);
 		} else {
@@ -365,7 +365,7 @@ public class HeroSelectScene extends PixelScene {
 
 			title.setPos(insets.left + (w - title.width()) / 2f, insets.top + (h - HeroBtn.HEIGHT - title.height() - 4));
 
-			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height-HeroBtn.HEIGHT-16, 22, 22);
+			btnOptions.setRect(heroBtns.get(0).left() + 16, Camera.main.height-HeroBtn.HEIGHT-16, 20, 21);
 			optionsPane.setPos(heroBtns.get(0).left(), 0);
 		}
 
@@ -543,9 +543,9 @@ public class HeroSelectScene extends PixelScene {
 		//底板跟随齿轮按钮的位置、尺寸与透明度
 		btnOptionsBG.visible = btnOptions.visible && alpha != 0;
 		btnOptionsBG.alpha(alpha);
-		btnOptionsBG.x = btnOptions.left();
-		btnOptionsBG.y = btnOptions.top();
-		btnOptionsBG.scale.set(btnOptions.width(), btnOptions.height());
+		btnOptionsBG.x = btnOptions.left() + 1.5f;
+		btnOptionsBG.y = btnOptions.top() + 1.5f;
+		btnOptionsBG.scale.set(btnOptions.width() - 3, btnOptions.height() - 3);
 		PixelScene.align(btnOptionsBG);
 		infoButton.enable(alpha != 0);
 		infoButton.icon().alpha(alpha);
