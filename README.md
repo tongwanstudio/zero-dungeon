@@ -2,6 +2,13 @@
 > 改动清单见 [MODIFICATIONS.md](MODIFICATIONS.md)，第三方资源署名见 [NOTICE.md](NOTICE.md)，授权为 GPL-3.0（全文见 [LICENSE.txt](LICENSE.txt)）。
 > 下载页：https://www.1155wan.com/linghao-xiangsu-dilao ｜ 社区：https://forum.1155wan.com/t/linghao-xiangsu-dilao
 
+**分支说明**
+
+- `pando-mod` —— 本作的开发主线，所有改动都在这个分支上，默认分支也是它。
+- `master` —— 保持与上游 Shattered Pixel Dungeon 4.0.3 一致，不含本作改动，仅用于跟进上游版本时做参照与合并基线。
+
+只想编译本作，clone 后切到 `pando-mod` 即可。`master` 里的代码是未经修改的上游原版。
+
 # Shattered Pixel Dungeon
 
 [Shattered Pixel Dungeon](https://shatteredpixel.com/shatteredpd/) is an open-source traditional roguelike dungeon crawler with randomized levels and enemies, and hundreds of items to collect and use. It's based on the [source code of Pixel Dungeon](https://github.com/00-Evan/pixel-dungeon-gradle), by [Watabou](https://watabou.itch.io/).
