@@ -21,4 +21,10 @@ local.properties
 
 # 本分支：签名文件不入库
 keystore.properties
-keys/*.jks
+keys/
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
