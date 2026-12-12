@@ -30,14 +30,37 @@
 		android:allowBackup="true"
 		android:fullBackupOnly="true"
 		android:backupAgent=".AndroidBackupHandler">
+
+		<!-- 百度移动统计：仅在用户同意隐私告知后才会采集与上报。
+		     统计实现只在本地存在 SDK jar 时编入，缺 jar 时这些键值无人读取，不影响运行。 -->
+		<meta-data android:name="BaiduMobAd_STAT_ID" android:value="f8840fd4bf" />
+		<meta-data android:name="BaiduMobAd_CHANNEL" android:value="tongwan" />
+		<meta-data android:name="BaiduMobAd_EXCEPTION_LOG" android:value="false" />
+		<meta-data android:name="BaiduMobAd_ONLY_WIFI" android:value="false" />
+
+		<!-- 入口是隐私页：它决定是直接进游戏还是先做告知。
+		     游戏 Activity 不能作为入口——未初始化时被 finish 会踩 libGDX 的 onDestroy 空指针。 -->
 		<activity
-			android:name=".AndroidLauncher"
-			android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize"
-			android:exported="true">
+			android:name=".PrivacyActivity"
+			android:exported="true"
+			android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+			android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
 				<category android:name="android.intent.category.LAUNCHER" />
 			</intent-filter>
+		</activity>
+		<activity
+			android:name=".AndroidLauncher"
+			android:exported="false"
+			android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|smallestScreenSize">
+		</activity>
+		<!-- 设置页里打开的隐私说明，只是展示文字，不承担入口职责 -->
+		<activity
+			android:name=".PrivacyNoticeActivity"
+			android:exported="false"
+			android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+			android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize">
 		</activity>
 		<activity
 			android:name=".AndroidMissingNativesHandler">
