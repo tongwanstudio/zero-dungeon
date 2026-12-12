@@ -16,14 +16,25 @@ def brandVersionName = brandVersionMatcher.find() ? brandVersionMatcher.group(1)
 //否则 Level/GamesInProgress 会把存档当作 v3.1.1 之前的老存档而拒绝读取。
 def appVersionCodeBase = 933000
 
-//版本码 = 起点 + git 提交数，只增不减，与版本名完全解耦
-def appBuildNumber = 0
+//上游基线标签。版本码只从上游 4.0.3 之后开始计数，
+//--first-parent 让以后合并进来的上游历史不计入，
+//这样版本码只反映本作自己的提交，与上游历史深度、clone 深浅都无关。
+def appUpstreamBaseTag = 'v4.0.3'
+//git 不可用或缺基线标签时的兜底值：= 0.3.3 时的第 80 个提交（933080），
+//宁可停住也不能倒退回 933000，否则客户端会认为线上版本更新。
+def appBuildNumberFallback = 80
+
+//版本码 = 起点 + 本作提交数，只增不减，与版本名完全解耦
+def appBuildNumber = appBuildNumberFallback
 try {
-    appBuildNumber = providers.exec {
-        commandLine 'git', 'rev-list', '--count', 'HEAD'
-    }.standardOutput.asText.get().trim().toInteger()
+    def counted = providers.exec {
+        commandLine 'git', 'rev-list', '--count', '--first-parent', "${appUpstreamBaseTag}^..HEAD"
+    }.standardOutput.asText.get().trim()
+    if (counted.isInteger()) {
+        appBuildNumber = counted.toInteger()
+    }
 } catch (Exception ignored) {
-    appBuildNumber = 0
+    appBuildNumber = appBuildNumberFallback
 }
 
 allprojects {
