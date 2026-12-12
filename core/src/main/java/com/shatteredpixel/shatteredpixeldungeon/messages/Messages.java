@@ -72,7 +72,9 @@ public class Messages {
 			Assets.Messages.PLANTS,
 			Assets.Messages.SCENES,
 			Assets.Messages.UI,
-			Assets.Messages.WINDOWS
+			Assets.Messages.WINDOWS,
+			//[代号零] 本作自有文案，放在最后加载；键名带类前缀，查找时按序遍历即可命中
+			Assets.Messages.ZERO
 	};
 
 	static{

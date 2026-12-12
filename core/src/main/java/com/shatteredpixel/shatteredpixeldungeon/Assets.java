@@ -115,6 +115,9 @@ public class Assets {
 		public static final String SCENES   = "messages/scenes/scenes";
 		public static final String UI       = "messages/ui/ui";
 		public static final String WINDOWS  = "messages/windows/windows";
+		//[代号零] 本作自有文案独立存放，新增条目只改这个文件，
+		//避免与上游词条堆在同一文件末尾，合并上游时反复冲突
+		public static final String ZERO     = "messages/zero/zero";
 	}
 
 	public static class Music {
