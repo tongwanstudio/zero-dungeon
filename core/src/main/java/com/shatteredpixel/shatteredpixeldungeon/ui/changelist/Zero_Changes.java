@@ -43,6 +43,28 @@ public class Zero_Changes {
 		changes.hardlight(Window.TITLE_COLOR);
 		changeInfos.add(changes);
 
+		// ---------------------------------------------------------------- v0.3.4
+
+		changes = new ChangeInfo("v0.3.4", true, Messages.get(ChangesScene.class, "zd_034_date"));
+		changes.hardlight(Window.TITLE_COLOR);
+		changeInfos.add(changes);
+
+		changes = new ChangeInfo("", false, null);
+		changes.hardlight(Window.TITLE_COLOR);
+		changeInfos.add(changes);
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.INFO),
+				Messages.get(ChangesScene.class, "zd_034_1_title"),
+				Messages.get(ChangesScene.class, "zd_034_1_body") ) );
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.PREFS),
+				Messages.get(ChangesScene.class, "zd_034_2_title"),
+				Messages.get(ChangesScene.class, "zd_034_2_body") ) );
+
+		changes.addButton( new ChangeButton( Icons.get(Icons.WARNING),
+				Messages.get(ChangesScene.class, "zd_034_3_title"),
+				Messages.get(ChangesScene.class, "zd_034_3_body") ) );
+
 		// ---------------------------------------------------------------- v0.3.3
 
 		changes = new ChangeInfo("v0.3.3", true, Messages.get(ChangesScene.class, "zd_033_date"));
