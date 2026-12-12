@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.BrandVersion;
+import com.shatteredpixel.shatteredpixeldungeon.PrivacySettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.ArabicUtils;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
@@ -73,6 +74,7 @@ public class WndSettings extends WndTabbed {
 	private DataTab     data;
 	private AudioTab    audio;
 	private LangsTab    langs;
+	private PrivacyTab  privacy;
 
 	public static int last_index = 0;
 
@@ -191,15 +193,31 @@ public class WndSettings extends WndTabbed {
 		};
 		add( langsTab );
 
+		//隐私 tab 放最后：属于长期不太会动的设置，玩家需要时才去找
+		privacy = new PrivacyTab();
+		privacy.setSize(width, 0);
+		height = Math.max(height, privacy.height());
+		add( privacy );
+
+		//图标用灰色系列的柱状图，跟其余 tab 同色系；INFO 那个蓝色 i 在标签栏里太跳
+		add( new IconTab(Icons.get(Icons.STATS)){
+			@Override
+			protected void select(boolean value) {
+				super.select(value);
+				privacy.visible = privacy.active = value;
+				if (value) last_index = 6;
+			}
+		});
+
 		resize(width, (int)Math.ceil(height));
 
 		layoutTabs();
 
-		if (tabs.size() == 5 && last_index >= 3){
+		if (tabs.size() == 6 && last_index >= 3){
 			//input tab isn't visible
 			select(last_index-1);
 		} else {
-			select(last_index);
+			select(Math.min(last_index, tabs.size()-1));
 		}
 
 	}
@@ -1319,6 +1337,75 @@ public class WndSettings extends WndTabbed {
 				height = txtTranifex.bottom();
 			}
 
+		}
+	}
+
+	/**
+	 * 隐私与数据。
+	 *
+	 * 单独一栏而不是塞进界面页：以后还会接别的第三方 SDK，
+	 * 授权开关集中在一处，玩家找得到，加新东西也不用再动其它页。
+	 */
+	private static class PrivacyTab extends Component {
+
+		RenderedTextBlock title;
+		ColorBlock sep1;
+		CheckBox chkAnalytics;
+		RenderedTextBlock desc;
+		RedButton btnNotice;
+
+		@Override
+		protected void createChildren() {
+			title = PixelScene.renderTextBlock(Messages.get(this, "title"), 9);
+			title.hardlight(TITLE_COLOR);
+			add(title);
+
+			sep1 = new ColorBlock(1, 1, 0xFF000000);
+			add(sep1);
+
+			chkAnalytics = new CheckBox(Messages.get(this, "analytics")) {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					//立即生效：关掉就停止采集，不需要重启游戏
+					PrivacySettings.setEnabled(checked());
+				}
+			};
+			chkAnalytics.checked(PrivacySettings.enabled());
+			chkAnalytics.enable(PrivacySettings.supported());
+			add(chkAnalytics);
+
+			desc = PixelScene.renderTextBlock(Messages.get(this, "desc"), 6);
+			add(desc);
+
+			btnNotice = new RedButton(Messages.get(this, "notice")) {
+				@Override
+				protected void onClick() {
+					PrivacySettings.openNotice();
+				}
+			};
+			//没有统计实现的平台上说明页也无从打开，直接置灰，不留可点但没反应的按钮
+			btnNotice.enable(PrivacySettings.supported());
+			add(btnNotice);
+		}
+
+		@Override
+		protected void layout() {
+			title.setPos((width - title.width())/2, y + GAP);
+			sep1.size(width, 1);
+			sep1.y = title.bottom() + 3*GAP;
+
+			height = sep1.y + 1;
+
+			chkAnalytics.setRect(0, height + 2*GAP, width, BTN_HEIGHT);
+			height = chkAnalytics.bottom();
+
+			desc.maxWidth((int)width);
+			desc.setPos(0, height + GAP);
+			height = desc.bottom();
+
+			btnNotice.setRect(0, height + 2*GAP, width, BTN_HEIGHT);
+			height = btnNotice.bottom();
 		}
 	}
 
