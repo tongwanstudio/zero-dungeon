@@ -117,12 +117,26 @@ public class TitleScene extends PixelScene {
 
 		align(title);
 
+		//代号零：注意 Visual.width()/height() 返回的是含缩放的值，这里先缓存原始尺寸
+		float origW = title.width(), origH = title.height();
+		float titleScale = 1f;
+		if (!landscape()){
+			titleScale = 1.10f;
+			title.originToCenter();
+			title.scale.set( titleScale, titleScale );
+		}
+
 		if (landscape()){
-			leftFB = placeTorch(title.x + 30, title.y + 35);
-			rightFB = placeTorch(title.x + title.width - 30, title.y + 35);
+			//代号零：横版字面几乎撑满帧宽，火把外移避免压字
+			leftFB = placeTorch(title.x + 1, title.y + 35);
+			rightFB = placeTorch(title.x + origW - 1, title.y + 35);
 		} else {
-			leftFB = placeTorch(title.x + 16, title.y + 70);
-			rightFB = placeTorch(title.x + title.width - 16, title.y + 70);
+			//围绕原始中心对称摆放，左右严格镜像
+			float cx = title.x + origW/2f;
+			float halfW = origW*titleScale/2f;
+			float ty = title.y + (origH - origH*titleScale)/2f;
+			leftFB = placeTorch(cx - halfW + 16*titleScale, ty + 70*titleScale);
+			rightFB = placeTorch(cx + halfW - 16*titleScale, ty + 70*titleScale);
 		}
 
 		signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
@@ -141,7 +155,13 @@ public class TitleScene extends PixelScene {
 				Blending.setNormalMode();
 			}
 		};
-		signs.x = title.x + (title.width() - signs.width())/2f;
+		//代号零：光晕帧与标题帧同尺寸，直接对齐即可。
+		//注意不要在这里用 width() 相减，缩放后 title.width() 已含倍率、signs 尚未设置，会算出一段右偏。
+		if (titleScale != 1f){
+			signs.originToCenter();
+			signs.scale.set( titleScale, titleScale );
+		}
+		signs.x = title.x;
 		signs.y = title.y;
 		add( signs );
 
