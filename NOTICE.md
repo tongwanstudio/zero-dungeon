@@ -11,6 +11,13 @@
 | Pixel Dungeon（更上游） | Watabou | GPL-3.0 |
 | libGDX | libGDX 团队 | Apache-2.0 |
 
+## 分析服务
+
+Android 版本可选接入百度移动统计（Baidu Mobile Statistics，北京百度网讯科技有限公司），用于统计启动与活跃数据，了解游戏在不同设备上的运行情况。该 SDK 为闭源组件，不随本仓库分发，本机未放置 jar 时统计功能自动关闭。
+
+统计仅在玩家于隐私告知页明确同意后启用，拒绝后不做任何初始化。对应隐私政策：
+https://www.1155wan.com/linghao-xiangsu-dilao-privacy
+
 ## 美术
 
 游戏内像素美术由 Evan Debenham 绘制（Shattered Pixel Dungeon）。
