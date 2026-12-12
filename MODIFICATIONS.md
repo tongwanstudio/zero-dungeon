@@ -28,7 +28,7 @@
 - **更新检查**：接入自有的「同万 App 更新接口」，启动时联网拉取服务端下发的 `versionCode` 并与本机版本码比较，仅在服务端大于本机时于标题页提示；提示中的按钮跳转下载页，应用内不下载、不安装安装包。更新接口地址见 `services/updates/tongwanUpdates`，与桌面版共用同一条。下载页入口另在关于页保留。
 - **游戏内新闻**：标题页「新闻」按钮进入游戏公告列表，内容来自本站 WordPress 分类 feed（父分类「零号像素地牢」及其「版本／更新／活动／其他」子分类），图标按子分类一一对应，多分类与未分类统一显示卷轴；未读判定以文章发布日期为准；列表底部「查阅更多」跳转分类归档页。对应实现为新增的 `services/news/pandoNews` 模块，上游 `shatteredNews` 模块保留未动。
 - **外链管理**：社区、官网、下载页、源码入口统一由 `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/BrandLinks.java` 管理。
-- **构建调整**：仅输出 arm64-v8a；版本码改为 `933000 + git 提交数`。
+- **构建调整**：仅输出 arm64-v8a；版本码为手写常量 `BrandVersion.VERSION_CODE`（与版本名同文件、同处修改），不再由 git 提交数推算，保证不同机器、不同 clone 深度构建出的版本码一致。
 
 具体逐条改动可用 `git log` 在本仓库查看，每个提交都写明了改动范围。
 
