@@ -24,12 +24,18 @@ package com.shatteredpixel.shatteredpixeldungeon;
 /**
  * 版本号唯一来源。
  * VERSION 是本改版自己的版本号（0.x = 代号零阶段，正式定名后升 1.0.0）；
+ * VERSION_CODE 是给系统看的整数版本码，必须严格递增，发版时与 VERSION 一起改；
  * BASE_VERSION 是所基于的上游 Shattered Pixel Dungeon 版本，只在关于页与改动页出现。
- * 注意：与 build.gradle 的 appVersionName 保持一致。
+ * 注意：与 build.gradle 的 appVersionName / appVersionCode 保持一致。
+ *
+ * 版本码不再由 git 提交数推算：那样会随上游历史深度、clone 深浅、历史改写而漂移。
+ * 现在它就是一个手写常量，任何机器构建出来的值都相同，归档可复现。
+ * 取值规则：起点 933000 对应 0.3.0 首发，此后每发一个包 +1。
  */
 public class BrandVersion {
 
 	public static final String VERSION = "0.3.3";
+	public static final int VERSION_CODE = 933081;
 	public static final String BASE_VERSION = "4.0.3";
 
 	public static String display(){

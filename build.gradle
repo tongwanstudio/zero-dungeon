@@ -10,31 +10,17 @@ buildscript {
 
 //版本号唯一来源：BrandVersion.java（此处解析，避免两处手改不同步）
 def brandVersionFile = file('core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/BrandVersion.java')
-def brandVersionMatcher = (brandVersionFile.text =~ /VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"/)
+def brandVersionText = brandVersionFile.text
+def brandVersionMatcher = (brandVersionText =~ /VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"/)
 def brandVersionName = brandVersionMatcher.find() ? brandVersionMatcher.group(1) : '0.0.0'
-//本改版的版本码起点：必须高于上游 4.0.3 的 932，也必须高于历史已发布的 932020，
-//否则 Level/GamesInProgress 会把存档当作 v3.1.1 之前的老存档而拒绝读取。
-def appVersionCodeBase = 933000
 
-//上游基线标签。版本码只从上游 4.0.3 之后开始计数，
-//--first-parent 让以后合并进来的上游历史不计入，
-//这样版本码只反映本作自己的提交，与上游历史深度、clone 深浅都无关。
-def appUpstreamBaseTag = 'v4.0.3'
-//git 不可用或缺基线标签时的兜底值：= 0.3.3 时的第 80 个提交（933080），
-//宁可停住也不能倒退回 933000，否则客户端会认为线上版本更新。
-def appBuildNumberFallback = 80
-
-//版本码 = 起点 + 本作提交数，只增不减，与版本名完全解耦
-def appBuildNumber = appBuildNumberFallback
-try {
-    def counted = providers.exec {
-        commandLine 'git', 'rev-list', '--count', '--first-parent', "${appUpstreamBaseTag}^..HEAD"
-    }.standardOutput.asText.get().trim()
-    if (counted.isInteger()) {
-        appBuildNumber = counted.toInteger()
-    }
-} catch (Exception ignored) {
-    appBuildNumber = appBuildNumberFallback
+//版本码同样是手写常量（BrandVersion.VERSION_CODE），不再由 git 提交数推算：
+//那样会随上游历史深度、clone 深浅、历史改写而漂移，导致版本码跳变或回退。
+def brandVersionCodeMatcher = (brandVersionText =~ /VERSION_CODE = ([0-9]+)/)
+def brandVersionCode = brandVersionCodeMatcher.find() ? brandVersionCodeMatcher.group(1).toInteger() : 0
+//低于 minVersionCode 说明常量缺失或被改错，直接中断构建，绝不产出错版包
+if (brandVersionCode < 933000) {
+    throw new GradleException("BrandVersion.VERSION_CODE 缺失或异常（读到 ${brandVersionCode}），必须 >= 933000")
 }
 
 allprojects {
@@ -44,8 +30,8 @@ allprojects {
         appPackageName = 'com.tongwan.zerodungeon'
 
         appVersionName = brandVersionName
-        //例：933000 + 13 次提交 -> 933013
-        appVersionCode = appVersionCodeBase + appBuildNumber
+        //手写常量，见 BrandVersion.VERSION_CODE
+        appVersionCode = brandVersionCode
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
