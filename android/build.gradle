@@ -8,6 +8,11 @@ if (keystorePropsFile.exists()) {
 }
 def hasReleaseKey = keystorePropsFile.exists() && keystoreProps.getProperty('storeFile') != null
 
+// 百度移动统计 SDK 为闭源 jar，不入库：只有本地 android/libs/ 下放了 jar，统计实现才参与编译。
+// 没有 jar 时仓库照样能构建，统计相关调用走空实现。
+def mtjJars = fileTree(dir: 'libs', include: ['Baidu_Mtj_*.jar'])
+def hasAnalyticsSdk = !mtjJars.isEmpty()
+
 android {
     namespace 'com.shatteredpixel.shatteredpixeldungeon.android'
     compileSdk appAndroidCompileSDK
@@ -84,6 +89,10 @@ android {
     sourceSets {
         main {
             jniLibs.srcDirs = ['libs']
+            //统计实现单独源集，缺 jar 时整块不参与编译
+            if (hasAnalyticsSdk) {
+                java.srcDirs += 'src/analytics/java'
+            }
         }
     }
 }
@@ -104,6 +113,10 @@ dependencies {
     natives "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-x86"
     natives "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-x86_64"
     implementation "com.badlogicgames.gdx-controllers:gdx-controllers-android:$gdxControllersVersion"
+
+    if (hasAnalyticsSdk) {
+        implementation files(mtjJars)
+    }
 }
 
 // called every time gradle gets executed, takes the native dependencies of

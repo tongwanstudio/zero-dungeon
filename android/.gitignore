@@ -1,3 +1,7 @@
 #libGDX native dependancies
 libgdx.so
 libgdx-freetype.so
+
+# 百度移动统计 SDK：闭源 jar，不入库；本机放了才会编入统计实现
+Baidu_Mtj_*.jar
+libcrash_analysis.so

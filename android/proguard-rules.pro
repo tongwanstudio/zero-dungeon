@@ -24,6 +24,11 @@
 -keep class com.badlogic.gdx.scenes.scene2d.ui.TextField$TextFieldStyle { *; }
 -keepnames class com.badlogic.gdx.scenes.scene2d.ui.TextField { *; }
 
+# 百度移动统计：SDK 是旧字节码，R8 会报 stack map 缺失并可能把方法视为不可达而删除，
+# 因此整包保留，不能只保留 mobstat
+-keep class com.baidu.** { *; }
+-dontwarn com.baidu.**
+
 # needed for libGDX controllers
 -keep class com.badlogic.gdx.controllers.android.AndroidControllers { *; }
 
