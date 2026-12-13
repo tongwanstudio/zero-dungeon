@@ -80,6 +80,8 @@ public class AboutScene extends PixelScene {
 				BrandLinks.UPDATE_URL,
 				"社区",
 				BrandLinks.COMMUNITY_URL,
+				"隐私政策",
+				BrandLinks.PRIVACY_URL,
 				"GPL-3.0 许可证",
 				BrandLinks.LICENSE_URL);
 
