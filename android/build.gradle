@@ -84,6 +84,19 @@ android {
                 releaseImplementation project(':services:news:pandoNews')
             }
         }
+        // 内部测试包：与 release 完全同源，仅版本名加 -test 后缀便于区分。
+        // applicationId 不变，可直接覆盖安装、共用存档；产物在 apk/interntest/ 下，不会污染发布包。
+        // 用法：./gradlew :android:assembleInterntest
+        interntest {
+            initWith release
+            versionNameSuffix '-test'
+            matchingFallbacks = ['release']
+
+            dependencies {
+                interntestImplementation project(':services:updates:tongwanUpdates')
+                interntestImplementation project(':services:news:pandoNews')
+            }
+        }
     }
 
     sourceSets {
