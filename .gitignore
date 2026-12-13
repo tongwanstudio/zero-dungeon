@@ -30,4 +30,5 @@ keys/
 .env.*
 
 # 本分支：第三方 SDK 二进制一律不入库（含百度统计等闭源 jar），由本机自行放置
-android/libs/*.jar
+# 覆盖任意模块、任意层级的 libs 目录；gradle-wrapper.jar 不在 libs 下，不受影响
+**/libs/**/*.jar
