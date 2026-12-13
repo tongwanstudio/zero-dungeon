@@ -34,8 +34,8 @@ package com.shatteredpixel.shatteredpixeldungeon;
  */
 public class BrandVersion {
 
-	public static final String VERSION = "0.3.4";
-	public static final int VERSION_CODE = 933082;
+	public static final String VERSION = "0.3.5";
+	public static final int VERSION_CODE = 933083;
 	public static final String BASE_VERSION = "4.0.3";
 
 	public static String display(){

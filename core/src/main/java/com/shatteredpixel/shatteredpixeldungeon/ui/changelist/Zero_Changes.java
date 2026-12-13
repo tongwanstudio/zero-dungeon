@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.ui.changelist;
 
+import com.shatteredpixel.shatteredpixeldungeon.BrandVersion;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.ChangesScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
@@ -29,108 +30,115 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import java.util.ArrayList;
 
 /**
- * 本作的更新记录。版本号在这里写死，不用 BrandVersion.VERSION，
- * 否则历史版本会跟着当前版本号一起变。
+ * 本作的更新记录。历史版本号在这里写死，不用 BrandVersion.VERSION，
+ * 否则旧版本会跟着当前版本号一起变；最新一版用 LATEST_VERSION，并与 BrandVersion 做一致性检查。
  * 只写玩家能感知的内容，不罗列与上游的差异；最新的版本排在最上面。
+ *
+ * 排版完全沿用上游：每个版本一个 major 标题块（版本号 + 日期），
+ * 条目按「新内容 / 改动」分进带小标题的非 major 块，
+ * 由 ChangesScene 排成左右两栏、中间画列分隔线。
+ * 分组标题直接复用上游已有的 changesscene.new / changesscene.changes，不新增词条。
  */
 public class Zero_Changes {
 
+	/** 日志页最新一版的版本号，发版时与 BrandVersion.VERSION 一起改。 */
+	private static final String LATEST_VERSION = "v0.3.5";
+
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
 
-		ChangeInfo changes = new ChangeInfo(
+		checkLatestVersion();
+
+		ChangeInfo head = new ChangeInfo(
 				Messages.get(ChangesScene.class, "zd_title"), true,
 				Messages.get(ChangesScene.class, "zd_intro"));
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
+		head.hardlight(Window.TITLE_COLOR);
+		changeInfos.add(head);
+
+		// ---------------------------------------------------------------- v0.3.5
+
+		version(changeInfos, LATEST_VERSION, "zd_035_date");
+		ChangeInfo g = soloGroup(changeInfos, "changes");
+		item(g, Icons.PREFS, "zd_035_1");
+		item(g, Icons.INFO, "zd_035_2");
 
 		// ---------------------------------------------------------------- v0.3.4
 
-		changes = new ChangeInfo("v0.3.4", true, Messages.get(ChangesScene.class, "zd_034_date"));
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
-
-		changes = new ChangeInfo("", false, null);
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.INFO),
-				Messages.get(ChangesScene.class, "zd_034_1_title"),
-				Messages.get(ChangesScene.class, "zd_034_1_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.PREFS),
-				Messages.get(ChangesScene.class, "zd_034_2_title"),
-				Messages.get(ChangesScene.class, "zd_034_2_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.WARNING),
-				Messages.get(ChangesScene.class, "zd_034_3_title"),
-				Messages.get(ChangesScene.class, "zd_034_3_body") ) );
+		version(changeInfos, "v0.3.4", "zd_034_date");
+		g = group(changeInfos, "new");
+		item(g, Icons.INFO, "zd_034_1");
+		g = group(changeInfos, "changes");
+		item(g, Icons.PREFS, "zd_034_2");
+		item(g, Icons.WARNING, "zd_034_3");
 
 		// ---------------------------------------------------------------- v0.3.3
 
-		changes = new ChangeInfo("v0.3.3", true, Messages.get(ChangesScene.class, "zd_033_date"));
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
-
-		changes = new ChangeInfo("", false, null);
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.SHUFFLE),
-				Messages.get(ChangesScene.class, "zd_033_1_title"),
-				Messages.get(ChangesScene.class, "zd_033_1_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.PREFS),
-				Messages.get(ChangesScene.class, "zd_033_2_title"),
-				Messages.get(ChangesScene.class, "zd_033_2_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.ENTER),
-				Messages.get(ChangesScene.class, "zd_033_3_title"),
-				Messages.get(ChangesScene.class, "zd_033_3_body") ) );
+		version(changeInfos, "v0.3.3", "zd_033_date");
+		g = group(changeInfos, "new");
+		item(g, Icons.ENTER, "zd_033_3");
+		g = group(changeInfos, "changes");
+		item(g, Icons.SHUFFLE, "zd_033_1");
+		item(g, Icons.PREFS, "zd_033_2");
 
 		// ---------------------------------------------------------------- v0.3.2
 
-		changes = new ChangeInfo("v0.3.2", true, Messages.get(ChangesScene.class, "zd_032_date"));
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
-
-		changes = new ChangeInfo("", false, null);
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.REPEAT),
-				Messages.get(ChangesScene.class, "zd_032_1_title"),
-				Messages.get(ChangesScene.class, "zd_032_1_body") ) );
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.INFO),
-				Messages.get(ChangesScene.class, "zd_032_2_title"),
-				Messages.get(ChangesScene.class, "zd_032_2_body") ) );
+		version(changeInfos, "v0.3.2", "zd_032_date");
+		g = group(changeInfos, "new");
+		item(g, Icons.REPEAT, "zd_032_1");
+		g = group(changeInfos, "changes");
+		item(g, Icons.INFO, "zd_032_2");
 
 		// ---------------------------------------------------------------- v0.3.1
 
-		changes = new ChangeInfo("v0.3.1", true, Messages.get(ChangesScene.class, "zd_031_date"));
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
-
-		changes = new ChangeInfo("", false, null);
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
-
-		changes.addButton( new ChangeButton( Icons.get(Icons.NEWS),
-				Messages.get(ChangesScene.class, "zd_031_1_title"),
-				Messages.get(ChangesScene.class, "zd_031_1_body") ) );
+		version(changeInfos, "v0.3.1", "zd_031_date");
+		g = soloGroup(changeInfos, "new");
+		item(g, Icons.NEWS, "zd_031_1");
 
 		// ---------------------------------------------------------------- v0.3.0
 
-		changes = new ChangeInfo("v0.3.0", true, Messages.get(ChangesScene.class, "zd_030_date"));
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
+		version(changeInfos, "v0.3.0", "zd_030_date");
+		g = soloGroup(changeInfos, "new");
+		item(g, Icons.STAIRS, "zd_030_1");
+		item(g, Icons.INFO, "zd_030_2");
+	}
 
-		changes = new ChangeInfo("", false, null);
-		changes.hardlight(Window.TITLE_COLOR);
-		changeInfos.add(changes);
+	/**
+	 * 日志页顶部版本号是手写常量，与 BrandVersion.VERSION 不一致时，说明发版时漏改了一处。
+	 * 只往标准错误输出（Android 上同时进 logcat）喊一声，不弹窗、不中断。
+	 */
+	private static void checkLatestVersion(){
+		String actual = "v" + BrandVersion.VERSION;
+		if (!LATEST_VERSION.equals(actual)){
+			System.err.println("[Zero_Changes] 日志最新条目为 " + LATEST_VERSION
+					+ "，BrandVersion.VERSION 为 " + actual + "，发版前请对齐。");
+		}
+	}
 
-		changes.addButton( new ChangeButton( Icons.get(Icons.STAIRS),
-				Messages.get(ChangesScene.class, "zd_030_launch_title"),
-				Messages.get(ChangesScene.class, "zd_030_launch_body") ) );
+	/** 版本标题行：版本号居中，日期在左。 */
+	private static void version( ArrayList<ChangeInfo> list, String name, String dateKey ){
+		ChangeInfo info = new ChangeInfo(name, true, Messages.get(ChangesScene.class, dateKey));
+		info.hardlight(Window.TITLE_COLOR);
+		list.add(info);
+	}
+
+	/** 分组块，和下一个分组块并排成左右两栏。 */
+	private static ChangeInfo group( ArrayList<ChangeInfo> list, String titleKey ){
+		ChangeInfo info = new ChangeInfo(Messages.get(ChangesScene.class, titleKey), false, null);
+		info.hardlight(Window.TITLE_COLOR);
+		list.add(info);
+		return info;
+	}
+
+	/** 单栏分组块：该版本只有这一个分组时用，隐藏右侧那条没有对应栏目的列分隔线。 */
+	private static ChangeInfo soloGroup( ArrayList<ChangeInfo> list, String titleKey ){
+		ChangeInfo info = group(list, titleKey);
+		info.line.visible = false;
+		return info;
+	}
+
+	/** 一个条目：图标 + 标题 + 正文，键名按 base + "_title" / "_body" 取。 */
+	private static void item( ChangeInfo group, Icons icon, String base ){
+		group.addButton( new ChangeButton( Icons.get(icon),
+				Messages.get(ChangesScene.class, base + "_title"),
+				Messages.get(ChangesScene.class, base + "_body") ) );
 	}
 }

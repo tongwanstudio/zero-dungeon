@@ -242,7 +242,9 @@ public class ChangesScene extends PixelScene {
 			}
 		}
 
-		content.setSize( panel.innerWidth(), (int)Math.ceil(posY) );
+		//[代号零] 上游只取 posY：最后一个版本若只有单栏分组（未配成左右两栏），
+		// 该分组不会推进 posY，内容高度算少一截，末块被裁掉看不见。
+		content.setSize( panel.innerWidth(), (int)Math.ceil(Math.max(posY, nextPosY)) );
 
 		list.setRect(
 				panel.x + panel.marginLeft(),
