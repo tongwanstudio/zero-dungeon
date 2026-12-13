@@ -28,3 +28,6 @@ keys/
 *.pem
 .env
 .env.*
+
+# 本分支：第三方 SDK 二进制一律不入库（含百度统计等闭源 jar），由本机自行放置
+android/libs/*.jar
