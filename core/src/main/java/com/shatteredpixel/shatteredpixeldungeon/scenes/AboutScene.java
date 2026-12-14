@@ -72,18 +72,18 @@ public class AboutScene extends PixelScene {
 				"零号像素地牢",
 				Icons.ZERO.get(),
 				"v" + BrandVersion.VERSION + "\nPANDO 社区出品 · 同万工作室制作与维护\n基于 Shattered Pixel Dungeon 4.0.3 的非官方改版，改动集中在界面、图标与各类入口\n整体以 GPL-3.0 授权",
-				"同万工作室官网",
-				BrandLinks.STUDIO_URL,
-				"源代码",
-				BrandLinks.SOURCE_URL,
-				"官网下载页",
+				"游戏官网",
 				BrandLinks.UPDATE_URL,
 				"社区",
 				BrandLinks.COMMUNITY_URL,
+				"关于工作室",
+				BrandLinks.STUDIO_URL,
 				"隐私政策",
 				BrandLinks.PRIVACY_URL,
 				"GPL-3.0 许可证",
 				BrandLinks.LICENSE_URL);
+
+		ours.setExtraGap(6);
 
 		float topY = insets.top + (landscape() ? 26 : 6);
 		ours.setRect((w - fullWidth)/2f, topY, colWidth, 0);
@@ -97,7 +97,7 @@ public class AboutScene extends PixelScene {
 		CreditsBlock shpx = new CreditsBlock(true, Window.SHPX_COLOR,
 				"Shattered Pixel Dungeon",
 				Icons.SHPX.get(),
-				"原作 Developed by: _Evan Debenham_\n基于 Shattered Pixel Dungeon " + BrandVersion.BASE_VERSION + "\n原作官网 ShatteredPixel.com\n本版本与原作者无关",
+				"Developed by: _Evan Debenham_\nBased on Pixel Dungeon's open source",
 				"ShatteredPixel.com",
 				"https://ShatteredPixel.com");
 		if (landscape()){
@@ -106,6 +106,8 @@ public class AboutScene extends PixelScene {
 			shpx.setRect((w - fullWidth)/2f, creditsY, 120, 0);
 		}
 		content.add(shpx);
+
+		addLine(shpx.top() - 4, content);
 
 		CreditsBlock aleks = new CreditsBlock(false, Window.SHPX_COLOR,
 				"Splash & Dungeon Art:",
@@ -314,6 +316,10 @@ public class AboutScene extends PixelScene {
 		Flare flare;
 		RenderedTextBlock body;
 
+		//[代号零] 本改版区块额外加的纵向间隙：标题→头像、头像→正文、正文→链接三处各加一次；
+		//默认 0，上游各区块的行为与原来完全一致
+		private float extraGap = 0;
+
 		java.util.List<RenderedTextBlock> links = new java.util.ArrayList<>();
 		java.util.List<ColorBlock> linkUnderlines = new java.util.ArrayList<>();
 		java.util.List<PointerArea> linkButtons = new java.util.ArrayList<>();
@@ -373,6 +379,11 @@ public class AboutScene extends PixelScene {
 			}
 		}
 
+		/** [代号零] 给本区块的标题、正文、链接之间各加一点间隙。 */
+		private void setExtraGap( float extraGap ){
+			this.extraGap = extraGap;
+		}
+
 		@Override
 		protected void layout() {
 			super.layout();
@@ -382,7 +393,7 @@ public class AboutScene extends PixelScene {
 			if (title != null){
 				title.maxWidth((int)width());
 				title.setPos( x + (width() - title.width())/2f, topY);
-				topY += title.height() + (large ? 2 : 1);
+				topY += title.height() + (large ? 2 : 1) + extraGap;
 			}
 
 			if (large){
@@ -394,12 +405,12 @@ public class AboutScene extends PixelScene {
 					if (flare != null){
 						flare.point(avatar.center());
 					}
-					topY = avatar.y + avatar.height() + 2;
+					topY = avatar.y + avatar.height() + 2 + extraGap;
 				}
 
 				body.maxWidth((int)width());
 				body.setPos( x + (width() - body.width())/2f, topY);
-				topY += body.height() + 2;
+				topY += body.height() + 2 + extraGap;
 
 			} else {
 
