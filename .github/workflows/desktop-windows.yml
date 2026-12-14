@@ -1,0 +1,75 @@
+name: 桌面版 Windows 包
+
+# 手动触发，或推送 zero/v* 标签时自动出包
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'zero/v*'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: 取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 解析版本号
+        id: ver
+        shell: pwsh
+        run: |
+          $text = Get-Content "core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/BrandVersion.java" -Raw
+          $v = [regex]::Match($text, 'VERSION = "([0-9]+\.[0-9]+\.[0-9]+)"').Groups[1].Value
+          $c = [regex]::Match($text, 'VERSION_CODE = ([0-9]+)').Groups[1].Value
+          if (-not $v) { throw "未能从 BrandVersion.java 读到版本号" }
+          "name=$v" >> $env:GITHUB_OUTPUT
+          "code=$c" >> $env:GITHUB_OUTPUT
+          Write-Host "版本 $v / $c"
+
+      - name: 打包桌面版
+        run: .\gradlew.bat :desktop:jpackageImage --no-daemon
+
+      - name: 压缩成 zip
+        id: pack
+        shell: pwsh
+        run: |
+          $src = "desktop/build/jpackage"
+          if (-not (Test-Path $src)) { throw "未找到 jpackage 产物目录" }
+          $dirs = Get-ChildItem -Path $src -Directory
+          if ($dirs.Count -eq 0) { throw "jpackage 目录下没有生成可执行文件夹" }
+          $zip = "零号像素地牢-v${{ steps.ver.outputs.name }}-windows-x64.zip"
+          Compress-Archive -Path $dirs[0].FullName -DestinationPath $zip -CompressionLevel Optimal
+          $size = [math]::Round((Get-Item $zip).Length / 1MB, 1)
+          Write-Host "产物：$zip（$size MB）"
+          "zip=$zip" >> $env:GITHUB_OUTPUT
+
+      - name: 上传为构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-windows-x64
+          path: ${{ steps.pack.outputs.zip }}
+          if-no-files-found: error
+
+      # 只有打标签时才建 Release，手动触发只上传产物
+      - name: 挂到 Release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $zip = "${{ steps.pack.outputs.zip }}"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "零号像素地牢 $tag" --notes "桌面版 Windows 包：$zip" $zip
+          } else {
+            gh release upload $tag $zip --clobber
+          }
