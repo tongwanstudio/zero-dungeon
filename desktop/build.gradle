@@ -64,7 +64,9 @@ runtime {
     jpackage {
         mainClass = appMainClass
         appVersion = (appVersionName =~ /\d+\.\d+\.\d+/)[0]
-        imageName = appName
+        //[代号零] Windows 的 jpackage 不接受非 ASCII 应用名（会报 Invalid Application name），
+        //桌面版可执行文件改用英文名；其他平台维持中文，避免影响已可用的产物
+        imageName = osName.contains('windows') ? 'ZeroPixelDungeon' : appName
     }
 
     if (osName.contains('windows')) {
