@@ -52,7 +52,7 @@ jobs:
 
           #给玩家看的说明，写进包内根目录
           $readme = Join-Path $appDir "使用说明.txt"
-          @'
+          $text = @'
           零号像素地牢 · 桌面版
           ====================
 
@@ -74,7 +74,9 @@ jobs:
           官网与下载页：https://www.1155wan.com/linghao-xiangsu-dilao
           社区：https://forum.1155wan.com/
           本作基于 Shattered Pixel Dungeon，遵循 GPL-3.0，源码见项目仓库。
-          '@ | Set-Content -Path $readme -Encoding utf8
+          '@
+          #带 BOM 存盘，老版本 Windows 记事本打开才不乱码
+          [System.IO.File]::WriteAllText($readme, $text, (New-Object System.Text.UTF8Encoding $true))
 
           $zip = "零号像素地牢-v${{ steps.ver.outputs.name }}-windows-x64.zip"
           Compress-Archive -Path $appDir -DestinationPath $zip -CompressionLevel Optimal
