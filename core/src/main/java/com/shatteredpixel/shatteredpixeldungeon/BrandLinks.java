@@ -33,7 +33,8 @@ import com.watabou.noosa.Scene;
 public class BrandLinks {
 
 	public static final String UPDATE_URL = "https://www.1155wan.com/linghao-xiangsu-dilao";
-	public static final String COMMUNITY_URL = "https://forum.1155wan.com/t/linghao-xiangsu-dilao";
+	//关于页「社区」入口：指向社区首页
+	public static final String COMMUNITY_URL = "https://forum.1155wan.com/";
 	public static final String STUDIO_URL = "https://www.1155wan.com/";
 	//游戏内公告列表底部的「查阅更多」，指向本站零号像素地牢分类归档
 	public static final String NEWS_URL = "https://www.1155wan.com/topics/linghao-xiangsu-dilao/";
