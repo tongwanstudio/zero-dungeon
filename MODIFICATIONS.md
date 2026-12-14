@@ -29,6 +29,7 @@
 - **游戏内新闻**：标题页「新闻」按钮进入游戏公告列表，内容来自本站 WordPress 分类 feed（父分类「零号像素地牢」及其「版本／更新／活动／其他」子分类），图标按子分类一一对应，多分类与未分类统一显示卷轴；未读判定以文章发布日期为准；列表底部「查阅更多」跳转分类归档页。对应实现为新增的 `services/news/pandoNews` 模块，上游 `shatteredNews` 模块保留未动。
 - **外链管理**：社区、官网、工作室、隐私政策等外链统一由 `core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/BrandLinks.java` 管理。关于页提供游戏官网、社区、关于工作室、隐私政策与许可证五个入口；许可证全文随应用打包（`assets/LICENSE.txt`），点击后本地阅读，不联网。
 - **构建调整**：仅输出 arm64-v8a；版本码为手写常量 `BrandVersion.VERSION_CODE`（与版本名同文件、同处修改），不再由 git 提交数推算，保证不同机器、不同 clone 深度构建出的版本码一致。
+- **桌面版**：以 jpackage 生成免安装的桌面包（Windows 是一个文件夹加 exe，内置精简 JRE，玩家不必另装 Java）。因 jpackage 在 Windows 上不接受非 ASCII 应用名，Windows 可执行文件名与文件夹名为 `ZeroPixelDungeon`，游戏内窗口标题与存档目录仍是「零号像素地牢」；桌面图标与安卓端统一为「0」门洞图标。Windows 包由仓库内 `.github/workflows/desktop-windows.yml` 在 GitHub Actions 上构建，包内附「使用说明.txt」说明启动方式与存档位置。
 - **统计与隐私**：接入百度移动统计，仅上报「启动」与「活跃」两项，用于了解游戏在各类设备上的运行情况，不对玩家行为做画像。该 SDK 为闭源 jar，不随本仓库分发；统计实现单独放在 `android/src/analytics` 源集，本机没有 jar 时自动退化为空实现，主工程可正常编译。启动前新增隐私告知页，`PrivacyActivity` 为唯一入口，同意或拒绝都可正常进入游戏；拒绝时统计 SDK 完全不初始化，事后可在设置「隐私与数据」中随时更改，说明文案随游戏语言中英切换。
 
 具体逐条改动可用 `git log` 在本仓库查看，每个提交都写明了改动范围。
@@ -52,8 +53,9 @@ AI 生成内容均经人工逐项审阅、修改、编译验证后采用，不�
 ## 授权
 
 本改版整体以 **GNU GPL-3.0** 授权发布，许可证全文见 `LICENSE.txt`。
-分发本改版的二进制（APK）时，对应源码可从下载页获取：
+分发本改版的二进制（APK 与桌面版）时，对应源码可从下载页获取：
 https://www.1155wan.com/linghao-xiangsu-dilao
+源码同时托管在公开仓库：https://github.com/tongwanstudio/zero-dungeon
 
 ## 免责
 
