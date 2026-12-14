@@ -81,8 +81,14 @@ jobs:
           $zip = "零号像素地牢-v${{ steps.ver.outputs.name }}-windows-x64.zip"
           Compress-Archive -Path $appDir -DestinationPath $zip -CompressionLevel Optimal
           $size = [math]::Round((Get-Item $zip).Length / 1MB, 1)
+          # Release 附件另存一份英文名：Windows 上 gh.exe 收到的中文参数会被
+          # 按本地代码页转码丢掉汉字，附件名会变成"-v0.3.6-windows-x64.zip"
+          $asset = "ZeroPixelDungeon-v${{ steps.ver.outputs.name }}-windows-x64.zip"
+          Copy-Item $zip $asset -Force
+
           Write-Host "产物：$zip（$size MB）"
           "zip=$zip" >> $env:GITHUB_OUTPUT
+          "asset=$asset" >> $env:GITHUB_OUTPUT
 
       - name: 上传为构建产物
         uses: actions/upload-artifact@v7
@@ -100,10 +106,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "${{ github.ref_name }}"
-          $zip = "${{ steps.pack.outputs.zip }}"
+          $asset = "${{ steps.pack.outputs.asset }}"
+          $notes = "零号像素地牢 桌面版（Windows x64，免安装）`n`n解压后双击 ZeroPixelDungeon.exe 即可开始；无需安装 Java，存档在 %APPDATA%\.tongwan\零号像素地牢\。详见包内「使用说明.txt」。"
           gh release view $tag 2>$null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag --title "零号像素地牢 $tag" --notes "桌面版 Windows 包：$zip" $zip
+            gh release create $tag --title "零号像素地牢 $tag" --notes $notes $asset
           } else {
-            gh release upload $tag $zip --clobber
+            #先清掉命名不对的历史附件，避免同一版本挂两份
+            $rid = gh api "repos/${{ github.repository }}/releases/tags/$tag" --jq ".id"
+            gh api "repos/${{ github.repository }}/releases/$rid/assets" --jq ".[] | select(.name != `"$asset`") | .id" 2>$null | ForEach-Object { gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$_" 2>$null }
+            gh release upload $tag $asset --clobber
           }
