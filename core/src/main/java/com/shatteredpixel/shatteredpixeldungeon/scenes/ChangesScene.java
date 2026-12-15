@@ -75,8 +75,10 @@ public class ChangesScene extends PixelScene {
 	public void create() {
 		super.create();
 
+		//[代号零] 与标题页共用同一套主题曲：列表一致时 Music 判定为同一列表，
+		//从标题页点进、退回都不重启音乐。本页无游戏内入口，改动不影响流程
 		Music.INSTANCE.playTracks(
-				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},
+				new String[]{Assets.Music.THEME_TITLE_1, Assets.Music.THEME_TITLE_2},
 				new float[]{1, 1},
 				false);
 

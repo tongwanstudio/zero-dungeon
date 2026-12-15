@@ -70,8 +70,9 @@ public class JournalScene extends PixelScene {
 		//need to re-initialize the texture here, as it may be invalid
 		new TerrainFeaturesTilemap(new SparseArray<>(), new SparseArray<>());
 
+		//[代号零] 与标题页共用同一套主题曲，进出不重启音乐；本页无游戏内入口
 		Music.INSTANCE.playTracks(
-				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},
+				new String[]{Assets.Music.THEME_TITLE_1, Assets.Music.THEME_TITLE_2},
 				new float[]{1, 1},
 				false);
 

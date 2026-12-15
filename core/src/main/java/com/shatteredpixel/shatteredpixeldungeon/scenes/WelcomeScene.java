@@ -89,8 +89,10 @@ public class WelcomeScene extends PixelScene {
 			return;
 		}
 
+		//[代号零] 欢迎页与标题页共用同一套主题曲：列表完全一致时 Music 会判定为
+		//同一个列表而继续播放，玩家从欢迎页进入标题页时音乐不重启。
 		Music.INSTANCE.playTracks(
-				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},
+				new String[]{Assets.Music.THEME_TITLE_1, Assets.Music.THEME_TITLE_2},
 				new float[]{1, 1},
 				false);
 

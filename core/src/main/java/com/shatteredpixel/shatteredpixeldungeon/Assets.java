@@ -121,6 +121,11 @@ public class Assets {
 	}
 
 	public static class Music {
+		//[代号零] 本改版的菜单主题曲，供欢迎页、标题页、排行、日志、改动五页共用；
+		//上游 theme_1/theme_2 仍供结局等其余场景使用，两边不要混用
+		public static final String THEME_TITLE_1        = "music/theme_title_1.ogg";
+		public static final String THEME_TITLE_2        = "music/theme_title_2.ogg";
+
 		public static final String THEME_1              = "music/theme_1.ogg";
 		public static final String THEME_2              = "music/theme_2.ogg";
 		public static final String THEME_FINALE         = "music/theme_finale.ogg";

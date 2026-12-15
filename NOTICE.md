@@ -25,7 +25,18 @@ https://www.1155wan.com/linghao-xiangsu-dilao-privacy
 
 ## 音乐
 
-音乐由 **Cube Code** 创作，随 Shattered Pixel Dungeon 一并分发。
+游戏内战斗与关卡音乐由 **Cube Code** 创作，随 Shattered Pixel Dungeon 一并分发。
+
+## 音乐（本改版新增）
+
+本改版的欢迎页、标题页、排行、日志与改动页统一使用以下两首主题曲，来自 [Pixabay](https://pixabay.com/music/)，遵循 Pixabay Content License（可免费商用、不强制署名；禁止将曲目以原样或近似原样的形式单独再分发或转售）：
+
+| 曲目 | 作者 | 来源 |
+|---|---|---|
+| Galactic Arcade | kissan4 | https://pixabay.com/zh/users/kissan4-10387284/ |
+| Cyberpunk Night Drive | Omar Faruque | https://pixabay.com/zh/users/desifreemusic-28163210/ |
+
+两首均为截取与转码后的版本（44.1kHz OGG Vorbis），仅用于上述菜单页面，未单独分发原始文件。上游原主题曲仍随游戏分发、仍用于其他场景，其署名见上方「音乐」一节。
 
 ## 音效
 

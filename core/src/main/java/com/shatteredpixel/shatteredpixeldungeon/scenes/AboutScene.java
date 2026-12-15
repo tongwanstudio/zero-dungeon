@@ -71,7 +71,8 @@ public class AboutScene extends PixelScene {
 		CreditsBlock ours = new CreditsBlock(true, Window.TITLE_COLOR,
 				"零号像素地牢",
 				Icons.ZERO.get(),
-				"v" + BrandVersion.VERSION + "\nPANDO 社区出品 · 同万工作室制作与维护\n基于 Shattered Pixel Dungeon 4.0.3 的非官方改版，改动集中在界面、图标与各类入口\n整体以 GPL-3.0 授权",
+				"v" + BrandVersion.VERSION + "\nPANDO 社区出品 · 同万工作室制作与维护\n基于 Shattered Pixel Dungeon 4.0.3 的非官方改版，改动集中在界面、图标与各类入口\n整体以 GPL-3.0 授权"
+						+ "\n\n主题曲：_kissan4_《Galactic Arcade》· _Omar Faruque_《Cyberpunk Night Drive》，均来自 Pixabay",
 				"游戏官网",
 				BrandLinks.UPDATE_URL,
 				"社区",

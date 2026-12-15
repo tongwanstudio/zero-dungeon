@@ -89,8 +89,10 @@ public class TitleScene extends PixelScene {
 		
 		super.create();
 
+		//[代号零] 标题页使用本改版的菜单主题曲，与欢迎页、排行、日志、改动保持一致；
+		//这五页共用同一列表，互相跳转时音乐不重启
 		Music.INSTANCE.playTracks(
-				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},
+				new String[]{Assets.Music.THEME_TITLE_1, Assets.Music.THEME_TITLE_2},
 				new float[]{1, 1},
 				false);
 

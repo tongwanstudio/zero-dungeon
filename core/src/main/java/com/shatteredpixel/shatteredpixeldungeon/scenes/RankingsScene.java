@@ -66,8 +66,10 @@ public class RankingsScene extends PixelScene {
 		
 		super.create();
 
+		//[代号零] 与标题页共用同一套主题曲，列表一致时进出不重启音乐；
+		//死亡后或结局后进入本页同样播这首
 		Music.INSTANCE.playTracks(
-				new String[]{Assets.Music.THEME_1, Assets.Music.THEME_2},
+				new String[]{Assets.Music.THEME_TITLE_1, Assets.Music.THEME_TITLE_2},
 				new float[]{1, 1},
 				false);
 
