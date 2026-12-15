@@ -61,6 +61,8 @@ public class Zero_Changes {
 		version(changeInfos, LATEST_VERSION, "zd_037_date");
 		ChangeInfo g = soloGroup(changeInfos, "changes");
 		item(g, Icons.PREFS, "zd_037_1");
+		item(g, Icons.NEWS, "zd_037_2");
+		item(g, Icons.INFO, "zd_037_3");
 
 		// ---------------------------------------------------------------- v0.3.6
 
