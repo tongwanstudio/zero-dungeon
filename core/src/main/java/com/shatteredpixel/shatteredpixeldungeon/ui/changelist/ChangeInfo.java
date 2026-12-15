@@ -39,6 +39,10 @@ public class ChangeInfo extends Component {
 	
 	private ArrayList<ChangeButton> buttons = new ArrayList<>();
 	
+	//[代号零] 标题与下方正文之间的间距，默认沿用上游的 2；
+	// 需要更松的块（如日志页顶部的大标题配说明）用 setTitleGap 单独调，不影响其他条目。
+	private float titleGap = 2;
+	
 	public ChangeInfo( String title, boolean majorTitle, String text){
 		super();
 		
@@ -60,6 +64,12 @@ public class ChangeInfo extends Component {
 			add(this.text);
 		}
 		
+	}
+	
+	/** 调整标题与正文之间的间距（沿用上游默认值 2 时不必调用）。 */
+	public ChangeInfo setTitleGap( float gap ){
+		titleGap = gap;
+		return this;
 	}
 	
 	public void hardlight( int color ){
@@ -97,7 +107,7 @@ public class ChangeInfo extends Component {
 				posY
 		);
 		PixelScene.align( title );
-		posY += title.height() + 2;
+		posY += title.height() + titleGap;
 		
 		if (text != null) {
 			text.maxWidth((int) width());

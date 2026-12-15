@@ -52,6 +52,8 @@ public class Zero_Changes {
 				Messages.get(ChangesScene.class, "zd_title"), true,
 				Messages.get(ChangesScene.class, "zd_intro"));
 		head.hardlight(Window.TITLE_COLOR);
+		//[代号零] 顶部大标题配一句说明，上游的 2 像素间距太挤，这里单独拉开。
+		head.setTitleGap(5);
 		changeInfos.add(head);
 
 		// ---------------------------------------------------------------- v0.3.7
