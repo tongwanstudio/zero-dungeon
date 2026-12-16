@@ -42,7 +42,7 @@ import java.util.ArrayList;
 public class Zero_Changes {
 
 	/** 日志页最新一版的版本号，发版时与 BrandVersion.VERSION 一起改。 */
-	private static final String LATEST_VERSION = "v0.3.7";
+	private static final String LATEST_VERSION = "v0.3.8";
 
 	public static void addAllChanges( ArrayList<ChangeInfo> changeInfos ){
 
@@ -56,9 +56,14 @@ public class Zero_Changes {
 		head.setTitleGap(5);
 		changeInfos.add(head);
 
+		// ---------------------------------------------------------------- v0.3.8
+
+		//版本号已提到 0.3.8，本版的具体条目等改动落定后再往这里补。
+		version(changeInfos, LATEST_VERSION, "zd_038_date");
+
 		// ---------------------------------------------------------------- v0.3.7
 
-		version(changeInfos, LATEST_VERSION, "zd_037_date");
+		version(changeInfos, "v0.3.7", "zd_037_date");
 		ChangeInfo g = soloGroup(changeInfos, "changes");
 		item(g, Icons.PREFS, "zd_037_1");
 		item(g, Icons.NEWS, "zd_037_2");
