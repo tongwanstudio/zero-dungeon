@@ -72,7 +72,8 @@ public class AboutScene extends PixelScene {
 				"零号像素地牢",
 				Icons.ZERO.get(),
 				"v" + BrandVersion.VERSION + "\n开发者：同万工作室\n基于 Shattered Pixel Dungeon 的开源版本"
-						+ "\n\n音乐\n_kissan4_《Galactic Arcade》· _Omar Faruque_《Cyberpunk Night Drive》，均来自 Pixabay",
+						+ "\n\n音乐\n_kissan4_《Galactic Arcade》· _Omar Faruque_《Cyberpunk Night Drive》，均来自 Pixabay"
+						+ "\n\n美术\n_Pikurā_",
 				"游戏官网",
 				BrandLinks.UPDATE_URL,
 				"社区",
