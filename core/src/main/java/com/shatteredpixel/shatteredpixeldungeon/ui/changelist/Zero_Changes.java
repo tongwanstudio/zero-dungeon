@@ -58,13 +58,18 @@ public class Zero_Changes {
 
 		// ---------------------------------------------------------------- v0.3.8
 
-		//版本号已提到 0.3.8，本版的具体条目等改动落定后再往这里补。
 		version(changeInfos, LATEST_VERSION, "zd_038_date");
+		ChangeInfo g = soloGroup(changeInfos, "changes");
+		item(g, Icons.DISPLAY, "zd_038_1");
+		item(g, Icons.DISPLAY_LAND, "zd_038_2");
+		item(g, Icons.RANKINGS, "zd_038_3");
+		item(g, Icons.CHANGES, "zd_038_4");
+		item(g, Icons.INFO, "zd_038_5");
 
 		// ---------------------------------------------------------------- v0.3.7
 
 		version(changeInfos, "v0.3.7", "zd_037_date");
-		ChangeInfo g = soloGroup(changeInfos, "changes");
+		g = soloGroup(changeInfos, "changes");
 		item(g, Icons.PREFS, "zd_037_1");
 		item(g, Icons.NEWS, "zd_037_2");
 		item(g, Icons.INFO, "zd_037_3");
