@@ -121,25 +121,17 @@ public class WelcomeScene extends PixelScene {
 
 		align(title);
 
-		//代号零：width()/height() 含缩放，先缓存原始尺寸
+		//代号零：竖版标题按原始尺寸绘制，不做非整数放大，避免 NEAREST 下的像素重复
 		float origW = title.width(), origH = title.height();
-		float titleScale = 1f;
-		if (!landscape()){
-			titleScale = 1.10f;
-			title.originToCenter();
-			title.scale.set( titleScale, titleScale );
-		}
 
 		if (landscape()){
 			//代号零：横版字面几乎撑满帧宽，火把外移避免压字
 			placeTorch(title.x + 1, title.y + 35);
 			placeTorch(title.x + origW - 1, title.y + 35);
 		} else {
-			float cx = title.x + origW/2f;
-			float halfW = origW*titleScale/2f;
-			float ty = title.y + (origH - origH*titleScale)/2f;
-			placeTorch(cx - halfW + 16*titleScale, ty + 70*titleScale);
-			placeTorch(cx + halfW - 16*titleScale, ty + 70*titleScale);
+			//代号零：火把贴字外缘左右严格镜像
+			placeTorch(title.x + 15, title.y + 59);
+			placeTorch(title.x + origW - 15, title.y + 59);
 		}
 
 		Image signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
@@ -157,12 +149,7 @@ public class WelcomeScene extends PixelScene {
 				Blending.setNormalMode();
 			}
 		};
-		//代号零：光晕帧与标题帧同尺寸，直接对齐即可。
-		//注意不要在这里用 width() 相减，缩放后 title.width() 已含倍率、signs 尚未设置，会算出一段右偏。
-		if (titleScale != 1f){
-			signs.originToCenter();
-			signs.scale.set( titleScale, titleScale );
-		}
+		//代号零：光晕帧与标题帧同尺寸，直接对齐即可（标题不缩放，无需再乘倍率）
 		signs.x = title.x;
 		signs.y = title.y;
 		add( signs );
@@ -232,8 +219,8 @@ public class WelcomeScene extends PixelScene {
 		}
 
 		text.text(message, Math.min(w-20, 300));
-		//代号零：标题放大后视觉顶边随之上移，正文起点按缩放后的实际顶边计算
-		float titleBottom = title.y + origH*(1f + titleScale)/2f;
+		//代号零：标题按原始尺寸绘制，正文起点直接取标题底边
+		float titleBottom = title.y + origH;
 		float textSpace = okay.top() - titleBottom - 4;
 		text.setPos(insets.left + (w - text.width()) / 2f, (titleBottom + 2) + (textSpace - text.height())/2);
 		add(text);
