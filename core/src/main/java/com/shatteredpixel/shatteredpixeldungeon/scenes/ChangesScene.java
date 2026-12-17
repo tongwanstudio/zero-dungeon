@@ -144,6 +144,10 @@ public class ChangesScene extends PixelScene {
 			rightScroll.content().add(changeBody);
 
 		} else {
+			//[代号零] 竖屏 8× 时世界宽只有 135，而面板固定 141 会左右顶出屏幕。
+			//单栏分支（竖屏/小屏）按可用宽度收一下；横屏走上面的双栏分支，不受影响。
+			pw = Math.min(pw, w - 2);
+
 			panel.size( pw, ph );
 			panel.x = insets.left + (w - pw) / 2f;
 			panel.y = insets.top + 20;
