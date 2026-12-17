@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TitleBackground;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
@@ -46,6 +47,8 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndVictoryCongrats;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Image;
+import com.watabou.noosa.PointerArea;
+import com.watabou.noosa.ui.Component;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.DeviceCompat;
@@ -56,6 +59,19 @@ public class RankingsScene extends PixelScene {
 	
 	private static final float ROW_HEIGHT_MAX	= 20;
 	private static final float ROW_HEIGHT_MIN	= 12;
+
+	//[代号零] 横屏高缩放（2412×1080、缩放 6 → 世界高 180）时 11 条记录只分到 14 格：
+	//既压不住 16 高的徽章/职业图标，又正好触发上游「行高 ≤14 左右交错」，会叠成一团。
+	//这种情况改成固定行高 20 + 滚动列表；竖屏能顶到 20，仍走上游原排法。
+	private static final float ROW_HEIGHT_LANDSCAPE_SCROLL = 20;
+	//横屏单行分不到 15 格才转滚动。阈值不是图标高度 16：行高 15 与图标只差 1 格，肉眼看不出；
+	//这样 4:3 平板横屏（世界高 200，单行约 15.8）还能保持一屏全显，只有真正挤成一团时才滚。
+	private static final float ROW_HEIGHT_SCROLL_TRIGGER = 15;
+	//滚动内容的左右留白：光圈中心在行左缘往右 8 格、半径 24，最左伸到行外 16 格；
+	//内容由 ScrollPane 的独立相机裁切，这里留 22（必需 16 + 6 格余量），不会被左边线切掉一角。
+	private static final float ROW_PAD_X = 22;
+	//光圈在行的上下方向最多伸出 14（中心 10、半径 24），只在光圈所在行贴着内容边缘时才需要留
+	private static final float ROW_PAD_Y = 14;
 
 	private static final float MAX_ROW_WIDTH    = 160;
 
@@ -98,24 +114,15 @@ public class RankingsScene extends PixelScene {
 		
 		if (Rankings.INSTANCE.records.size() > 0) {
 
-			//attempts to give each record as much space as possible, ideally as much space as portrait mode
-			float rowHeight = GameMath.gate(ROW_HEIGHT_MIN, (h - 26)/Rankings.INSTANCE.records.size(), ROW_HEIGHT_MAX);
+			float fitHeight = (h - 26)/Rankings.INSTANCE.records.size();
 
-			float left = (w - Math.min( MAX_ROW_WIDTH, w )) / 2 + GAP;
-			float top = (h - rowHeight  * Rankings.INSTANCE.records.size()) / 2;
-			
-			int pos = 0;
-			
-			for (Rankings.Record rec : Rankings.INSTANCE.records) {
-				Record row = new Record( pos, pos == Rankings.INSTANCE.lastRecord, rec );
-				float offset = 0;
-				if (rowHeight <= 14){
-					offset = (pos % 2 == 1) ? 5 : -5;
-				}
-				row.setRect( insets.left + left+offset, insets.top + top + pos * rowHeight, w - left * 2, rowHeight );
-				add(row);
-				
-				pos++;
+			//[代号零] 横屏单行分不到 15 格时改走固定行高 + 滚动列表，其余情况走上游原排法。
+			//两种排法各自独立成方法，其中 layoutRecords() 是上游原文搬运（仅少一层缩进），
+			//合并上游更新时把上游那一块整体贴回去即可。
+			if (landscape() && fitHeight < ROW_HEIGHT_SCROLL_TRIGGER) {
+				layoutRecordsScrolling( insets, w, h );
+			} else {
+				layoutRecords( insets, w, h );
 			}
 			
 			if (Rankings.INSTANCE.totalNumber >= Rankings.TABLE_SIZE) {
@@ -181,6 +188,65 @@ public class RankingsScene extends PixelScene {
 		fadeIn();
 	}
 
+	//[代号零] 上游原排法：正文逐行取自 upstream RankingsScene.create()，仅整体少一层缩进，
+	//便于合并上游更新时逐行对齐。
+	private void layoutRecords( RectF insets, int w, int h ) {
+		//attempts to give each record as much space as possible, ideally as much space as portrait mode
+		float rowHeight = GameMath.gate(ROW_HEIGHT_MIN, (h - 26)/Rankings.INSTANCE.records.size(), ROW_HEIGHT_MAX);
+
+		float left = (w - Math.min( MAX_ROW_WIDTH, w )) / 2 + GAP;
+		float top = (h - rowHeight  * Rankings.INSTANCE.records.size()) / 2;
+		
+		int pos = 0;
+		
+		for (Rankings.Record rec : Rankings.INSTANCE.records) {
+			Record row = new Record( pos, pos == Rankings.INSTANCE.lastRecord, rec );
+			float offset = 0;
+			if (rowHeight <= 14){
+				offset = (pos % 2 == 1) ? 5 : -5;
+			}
+			row.setRect( insets.left + left+offset, insets.top + top + pos * rowHeight, w - left * 2, rowHeight );
+			add(row);
+			
+			pos++;
+		}
+	}
+
+	//[代号零] 横屏装不下时的滚动列表：固定行高 20，标题与底部计数保持固定。
+	private void layoutRecordsScrolling( RectF insets, int w, int h ) {
+
+		float rowHeight = ROW_HEIGHT_LANDSCAPE_SCROLL;
+		float left = (w - Math.min( MAX_ROW_WIDTH, w )) / 2 + GAP;
+		float rowWidth = w - left * 2;
+		int count = Rankings.INSTANCE.records.size();
+
+		//只在「光圈所在行贴着内容边缘」时才留出竖直余量，平时不留空档
+		float padTop    = (Rankings.INSTANCE.lastRecord == 0)       ? ROW_PAD_Y : 0;
+		float padBottom = (Rankings.INSTANCE.lastRecord == count-1) ? ROW_PAD_Y : 0;
+
+		Component content = new Component();
+		content.setSize( rowWidth + ROW_PAD_X*2, padTop + rowHeight*count + padBottom );
+
+		float listTop = insets.top + 22;
+		float listBottom = insets.top + h - 16;
+		if (Rankings.INSTANCE.totalNumber >= Rankings.TABLE_SIZE) listBottom -= 10;
+
+		ScrollPane list = new ScrollPane( content );
+		add( list );
+		list.setRect( insets.left + left - ROW_PAD_X, listTop,
+				rowWidth + ROW_PAD_X*2, Math.max( rowHeight, listBottom - listTop ) );
+		list.scrollTo( 0, 0 );
+
+		int pos = 0;
+		for (Rankings.Record rec : Rankings.INSTANCE.records) {
+			Record row = new Record( pos, pos == Rankings.INSTANCE.lastRecord, rec );
+			row.useScroll( list.content().camera );
+			row.setRect( ROW_PAD_X, padTop + pos*rowHeight, rowWidth, rowHeight );
+			content.add( row );
+			pos++;
+		}
+	}
+
 	@Override
 	public void destroy() {
 		super.destroy();
@@ -203,6 +269,10 @@ public class RankingsScene extends PixelScene {
 		private static final int FLARE_LOSE	= 0x666666;
 		
 		private Rankings.Record rec;
+
+		//[代号零] 处于滚动列表时的滚动相机，用于区分点击与拖动
+		private Camera scrollCamera;
+		private float pressScrollY;
 		
 		protected Image shield;
 		private Flare flare;
@@ -349,13 +419,23 @@ public class RankingsScene extends PixelScene {
 		//TODO these elements should have a background or something so they are more clearly buttons
 		// (a bit like games in progress)
 
+		//[代号零] 放进滚动列表时行内 hotArea 默认会独占指针流（BLOCK_WHEN_ACTIVE），
+		//ScrollPane 就收不到拖动、列表滚不动。这里放开阻挡，并在松开时判断
+		//「滚动位置有没有变过」，拖过就不当点击，避免滑动结束时误开详情。
+		public void useScroll( Camera scrollCamera ) {
+			this.scrollCamera = scrollCamera;
+			hotArea.blockLevel = PointerArea.NEVER_BLOCK;
+		}
+
 		@Override
 		protected void onPointerDown() {
+			if (scrollCamera != null) pressScrollY = scrollCamera.scroll.y;
 			Sample.INSTANCE.play( Assets.Sounds.CLICK );
 		}
 
 		@Override
 		protected void onClick() {
+			if (scrollCamera != null && Math.abs( scrollCamera.scroll.y - pressScrollY ) > 2f) return;
 			parent.add( new WndRanking( rec ) );
 		}
 	}
